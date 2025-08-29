@@ -136,8 +136,8 @@ export async function GET(request: NextRequest) {
       console.log(`✅ Created subscription data for user ${uid} with plan ${userData.currentPlan}`);
     }
 
-    // ALWAYS fetch fresh PayPal data for active subscriptions - no cached data fallback
-    if (finalSubscription && finalSubscription.subscriptionId && finalSubscription.status === 'active') {
+    // ALWAYS fetch fresh PayPal data for ANY existing subscription - no cached data fallback
+    if (finalSubscription && finalSubscription.subscriptionId) {
       try {
         console.log('🔄 Fetching FRESH PayPal data for subscription:', finalSubscription.subscriptionId);
         const paypalService = new PayPalSubscriptionService();
@@ -155,15 +155,18 @@ export async function GET(request: NextRequest) {
             paypalStatus
           });
 
-          // Force update Firebase with PayPal's authoritative data
+          // FORCE UPDATE Firebase with PayPal's authoritative data - overwrite everything
           const updates: any = {
             'subscription.status': paypalStatus,
             'subscription.nextBillingDate': paypalNextBilling,
             'subscription.lastChargedAt': paypalLastPayment,
-            'subscription.updatedAt': new Date().toISOString()
+            'subscription.updatedAt': new Date().toISOString(),
+            'subscription.dataSource': 'paypal_api'  // Mark data source for debugging
           };
 
+          // Force update even if data seems similar
           await adminDb.collection('users').doc(uid).update(updates);
+          console.log('🔧 FORCED Firebase update with PayPal data:', updates);
 
           // Return PayPal's data directly - no cached fallback
           finalSubscription = {
