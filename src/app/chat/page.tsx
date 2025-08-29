@@ -833,15 +833,12 @@ function Chat() {
                             };
 
                             fetchUserData();
-                            // Force fresh billing data on load with aggressive refresh
+                            // Force fresh billing data on load
                             fetchBillingData(true);
 
                             // Force multiple billing data refreshes to ensure PayPal sync
                             setTimeout(() => fetchBillingData(true), 1000);
                             setTimeout(() => fetchBillingData(true), 3000);
-                            setTimeout(() => fetchBillingData(true), 5000);
-                            setTimeout(() => fetchBillingData(true), 10000);
-
 
                             // Check if user just came from a successful payment
                             if (typeof window !== 'undefined') {
@@ -4567,7 +4564,8 @@ function Chat() {
                                           ) : (
                                             <div className="text-center py-16">
                                               <div className="w-16 h-16 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-gray-500" fill="none             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                 </svg>
                                               </div>
                                               <h4 className="text-gray-400 text-base font-medium mb-2">No chat history</h4>
