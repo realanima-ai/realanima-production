@@ -12,7 +12,7 @@ const PAYPAL_BASE_URL = PAYPAL_MODE === 'live'
 // Subscription plans configuration with reusable PayPal plan IDs
 export const SUBSCRIPTION_PLANS = {
   premium: {
-    paypalPlanId: 'P-46Y60021WB671233JNCY5NPA', // Fresh Premium plan
+    paypalPlanId: 'P-0VM38301KG7353607NCY5VJQ', // Fresh Premium plan
     name: 'Premium Monthly',
     price: 3.88,
     credits: 200,
@@ -20,7 +20,7 @@ export const SUBSCRIPTION_PLANS = {
     description: 'Premium plan with 200 monthly credits'
   },
   ultimate: {
-    paypalPlanId: 'P-14277379X7571422GNCY5NGA', // Ultimate plan
+    paypalPlanId: 'P-04K746872Y2024933NCY5VTQ', // Ultimate plan
     name: 'Ultimate Monthly',
     price: 6.88,
     credits: 500,
