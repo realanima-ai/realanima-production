@@ -211,12 +211,56 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
 
               {subscription.nextBillingDate && (
             <p>
-              {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {formatDateWithTime(subscription.nextBillingDate)}
+              {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {(() => {
+                try {
+                  // Use PayPal's billing date exactly as provided
+                  let date;
+                  if (typeof subscription.nextBillingDate === 'string') {
+                    date = new Date(subscription.nextBillingDate);
+                  } else if (subscription.nextBillingDate?.seconds) {
+                    date = new Date(subscription.nextBillingDate.seconds * 1000);
+                  } else {
+                    date = new Date(subscription.nextBillingDate);
+                  }
+
+                  if (isNaN(date.getTime())) {
+                    return 'Invalid date format';
+                  }
+
+                  return formatDateWithTime(date.toISOString());
+                } catch (error) {
+                  console.error('Error formatting next billing date:', error);
+                  return 'Error loading date';
+                }
+              })()}
             </p>
           )}
 
               {subscription.lastChargedAt && (
-                <p>Last charged: {formatDateWithTime(subscription.lastChargedAt)}</p>
+                <p>Last charged: {(() => {
+                  try {
+                    // Use PayPal's last charged date exactly as provided
+                    let date;
+                    if (typeof subscription.lastChargedAt === 'string') {
+                      date = new Date(subscription.lastChargedAt);
+                    } else if (subscription.lastChargedAt?.seconds) {
+                      date = new Date(subscription.lastChargedAt.seconds * 1000);
+                    } else if (subscription.lastChargedAt?._seconds) {
+                      date = new Date(subscription.lastChargedAt._seconds * 1000);
+                    } else {
+                      date = new Date(subscription.lastChargedAt);
+                    }
+
+                    if (isNaN(date.getTime())) {
+                      return 'Invalid date format';
+                    }
+
+                    return formatDateWithTime(date.toISOString());
+                  } catch (error) {
+                    console.error('Error formatting last charged date:', error);
+                    return 'Error loading date';
+                  }
+                })()}</p>
               )}
 
               {subscription.cancelledAt && (
