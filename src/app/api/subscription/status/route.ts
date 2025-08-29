@@ -136,60 +136,57 @@ export async function GET(request: NextRequest) {
       console.log(`✅ Created subscription data for user ${uid} with plan ${userData.currentPlan}`);
     }
 
-    // If subscription data exists, fetch real-time details from PayPal
-    if (finalSubscription && finalSubscription.subscriptionId) {
+    // ALWAYS fetch fresh PayPal data for active subscriptions - no cached data fallback
+    if (finalSubscription && finalSubscription.subscriptionId && finalSubscription.status === 'active') {
       try {
-        console.log('🔄 Fetching real-time PayPal data for subscription:', finalSubscription.subscriptionId);
+        console.log('🔄 Fetching FRESH PayPal data for subscription:', finalSubscription.subscriptionId);
         const paypalService = new PayPalSubscriptionService();
         const paypalDetails = await paypalService.getSubscriptionDetails(finalSubscription.subscriptionId);
 
-        if (paypalDetails) {
-          // Always trust PayPal's billing dates - no manual calculations
-          const paypalNextBilling = paypalDetails.billing_info?.next_billing_time;
-          const paypalLastPayment = paypalDetails.billing_info?.last_payment?.time;
+        if (paypalDetails && paypalDetails.billing_info) {
+          // ONLY trust PayPal's billing dates - overwrite everything
+          const paypalNextBilling = paypalDetails.billing_info.next_billing_time;
+          const paypalLastPayment = paypalDetails.billing_info.last_payment?.time;
+          const paypalStatus = paypalDetails.status?.toLowerCase();
 
-          console.log('📅 Using PayPal billing dates:', {
+          console.log('📅 OVERWRITING with PayPal billing dates:', {
             paypalNextBilling,
             paypalLastPayment,
-            paypalStatus: paypalDetails.status
+            paypalStatus
           });
 
+          // Force update Firebase with PayPal's authoritative data
           const updates: any = {
-            'subscription.status': paypalDetails.status?.toLowerCase() || finalSubscription.status
+            'subscription.status': paypalStatus,
+            'subscription.nextBillingDate': paypalNextBilling,
+            'subscription.lastChargedAt': paypalLastPayment,
+            'subscription.updatedAt': new Date().toISOString()
           };
 
-          // Always use PayPal's next billing date when available
-          if (paypalNextBilling) {
-            updates['subscription.nextBillingDate'] = paypalNextBilling;
-          }
+          await adminDb.collection('users').doc(uid).update(updates);
 
-          if (paypalLastPayment) {
-            updates['subscription.lastChargedAt'] = paypalLastPayment;
-          }
-
-          if (Object.keys(updates).length > 1) {
-            await adminDb.collection('users').doc(uid).update(updates);
-          }
-
+          // Return PayPal's data directly - no cached fallback
           finalSubscription = {
             ...finalSubscription,
-            nextBillingDate: updates['subscription.nextBillingDate'] || finalSubscription.nextBillingDate,
-            lastChargedAt: updates['subscription.lastChargedAt'] || finalSubscription.lastChargedAt,
-            status: updates['subscription.status'] || finalSubscription.status
+            status: paypalStatus,
+            nextBillingDate: paypalNextBilling,
+            lastChargedAt: paypalLastPayment
           };
 
-          console.log('✅ Updated subscription with PayPal data:', {
-            nextBillingDate: finalSubscription.nextBillingDate,
-            lastChargedAt: finalSubscription.lastChargedAt,
-            status: finalSubscription.status,
-            paypalStatus: paypalDetails.status
+          console.log('✅ FORCED update with PayPal authoritative data:', {
+            nextBillingDate: paypalNextBilling,
+            lastChargedAt: paypalLastPayment,
+            status: paypalStatus
           });
         } else {
-          console.log('⚠️ Could not fetch PayPal details, using cached data');
+          console.error('❌ PayPal API returned invalid billing info - subscription may be invalid');
+          // If PayPal doesn't have billing info, the subscription might be cancelled or invalid
+          finalSubscription.status = 'error';
         }
       } catch (error) {
-        console.error('❌ Error fetching PayPal subscription details:', error);
-        // Continue with cached data if PayPal API fails
+        console.error('❌ CRITICAL: Failed to fetch PayPal data for active subscription:', error);
+        // For active subscriptions, we must have PayPal data - mark as error if we can't get it
+        finalSubscription.status = 'error';
       }
     }
 
@@ -202,7 +199,7 @@ export async function GET(request: NextRequest) {
         planId: finalSubscription.planId,
         subscriptionId: finalSubscription.subscriptionId || finalSubscription.id, // Ensure subscriptionId is present
         nextBillingDate: finalSubscription.nextBillingDate,
-        lastChargedAt: finalSubscription.createdAt || finalSubscription.lastChargedAt,
+        lastChargedAt: finalSubscription.lastChargedAt,
         cancelledAt: finalSubscription.cancelledAt,
         cancelReason: finalSubscription.cancelReason,
       } : null
