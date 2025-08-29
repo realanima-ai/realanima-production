@@ -136,8 +136,8 @@ export async function GET(request: NextRequest) {
       console.log(`✅ Created subscription data for user ${uid} with plan ${userData.currentPlan}`);
     }
 
-    // ALWAYS fetch fresh PayPal data for active subscriptions - no cached data fallback
-    if (finalSubscription && finalSubscription.subscriptionId && finalSubscription.status === 'active') {
+    // ALWAYS fetch fresh PayPal data for ANY subscription with an ID - no cached data fallback
+    if (finalSubscription && finalSubscription.subscriptionId) {
       try {
         console.log('🔄 Fetching FRESH PayPal data for subscription:', finalSubscription.subscriptionId);
         const paypalService = new PayPalSubscriptionService();
@@ -155,22 +155,30 @@ export async function GET(request: NextRequest) {
             paypalStatus
           });
 
-          // Force update Firebase with PayPal's authoritative data
+          // FORCE COMPLETE OVERWRITE of Firebase with PayPal's authoritative data
           const updates: any = {
             'subscription.status': paypalStatus,
             'subscription.nextBillingDate': paypalNextBilling,
             'subscription.lastChargedAt': paypalLastPayment,
-            'subscription.updatedAt': new Date().toISOString()
+            'subscription.updatedAt': new Date().toISOString(),
+            'subscription.dataSource': 'paypal_live',
+            'subscription.lastPayPalSync': new Date().toISOString()
           };
 
+          console.log('🔧 FORCING Firebase update with PayPal data:', updates);
           await adminDb.collection('users').doc(uid).update(updates);
+          console.log('✅ Firebase FORCE UPDATE completed');
 
-          // Return PayPal's data directly - no cached fallback
+          // Return ONLY PayPal's data - completely override cached data
           finalSubscription = {
-            ...finalSubscription,
+            subscriptionId: finalSubscription.subscriptionId,
+            planId: finalSubscription.planId,
             status: paypalStatus,
             nextBillingDate: paypalNextBilling,
-            lastChargedAt: paypalLastPayment
+            lastChargedAt: paypalLastPayment,
+            createdAt: finalSubscription.createdAt,
+            updatedAt: new Date().toISOString(),
+            dataSource: 'paypal_live'
           };
 
           console.log('✅ FORCED update with PayPal authoritative data:', {
