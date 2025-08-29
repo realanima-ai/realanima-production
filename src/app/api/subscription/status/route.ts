@@ -144,31 +144,23 @@ export async function GET(request: NextRequest) {
         const paypalDetails = await paypalService.getSubscriptionDetails(finalSubscription.subscriptionId);
 
         if (paypalDetails) {
-          // For monthly subscriptions, calculate proper next billing
-          const now = new Date();
-          let calculatedNextBilling = finalSubscription.nextBillingDate;
-
-          // If we're past the billing date, calculate new one
-          if (finalSubscription.nextBillingDate && new Date(finalSubscription.nextBillingDate) <= now) {
-            const newNextBilling = new Date(now);
-            newNextBilling.setDate(newNextBilling.getDate() + 1);
-            calculatedNextBilling = newNextBilling.toISOString();
-
-            console.log('📅 Calculated new next billing date:', calculatedNextBilling);
-          }
-
-          // Update our local data with fresh PayPal data
+          // Always trust PayPal's billing dates - no manual calculations
           const paypalNextBilling = paypalDetails.billing_info?.next_billing_time;
           const paypalLastPayment = paypalDetails.billing_info?.last_payment?.time;
+
+          console.log('📅 Using PayPal billing dates:', {
+            paypalNextBilling,
+            paypalLastPayment,
+            paypalStatus: paypalDetails.status
+          });
 
           const updates: any = {
             'subscription.status': paypalDetails.status?.toLowerCase() || finalSubscription.status
           };
 
+          // Always use PayPal's next billing date when available
           if (paypalNextBilling) {
             updates['subscription.nextBillingDate'] = paypalNextBilling;
-          } else if (calculatedNextBilling !== finalSubscription.nextBillingDate) {
-            updates['subscription.nextBillingDate'] = calculatedNextBilling;
           }
 
           if (paypalLastPayment) {
