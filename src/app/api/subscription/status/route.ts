@@ -141,60 +141,61 @@ export async function GET(request: NextRequest) {
       try {
         console.log('🔄 Fetching FRESH PayPal data for subscription:', finalSubscription.subscriptionId);
         const paypalService = new PayPalSubscriptionService();
-        const paypalDetails = await paypalService.getSubscriptionDetails(finalSubscription.subscriptionId);
+        const paypalData = await paypalService.getSubscriptionDetails(finalSubscription.subscriptionId);
 
-        if (paypalDetails && paypalDetails.billing_info) {
-          // ONLY trust PayPal's billing dates - overwrite everything
-          const paypalNextBilling = paypalDetails.billing_info.next_billing_time;
-          const paypalLastPayment = paypalDetails.billing_info.last_payment?.time;
-          const paypalStatus = paypalDetails.status?.toLowerCase();
+        if (paypalData) {
+          const paypalStatus = paypalData.status?.toLowerCase() || 'unknown';
+          const paypalNextBilling = paypalData.billing_info?.next_billing_time || null;
+          const paypalLastPayment = paypalData.billing_info?.last_payment?.time || null;
 
-          console.log('📅 OVERWRITING with PayPal billing dates:', {
+          console.log('🔍 PayPal AUTHORITATIVE data (will override everything):', {
+            subscriptionId: finalSubscription.subscriptionId,
             paypalNextBilling,
             paypalLastPayment,
             paypalStatus
           });
 
-          // FORCE COMPLETE OVERWRITE of Firebase with PayPal's authoritative data
-          const updates: any = {
-            'subscription.status': paypalStatus,
-            'subscription.nextBillingDate': paypalNextBilling,
-            'subscription.lastChargedAt': paypalLastPayment,
-            'subscription.updatedAt': new Date().toISOString(),
-            'subscription.dataSource': 'paypal_live',
-            'subscription.lastPayPalSync': new Date().toISOString()
-          };
-
-          console.log('🔧 FORCING Firebase update with PayPal data:', updates);
-          await adminDb.collection('users').doc(uid).update(updates);
-          console.log('✅ Firebase FORCE UPDATE completed');
-
-          // Return ONLY PayPal's data - completely override cached data
-          finalSubscription = {
+          // COMPLETELY REPLACE subscription object with ONLY PayPal data
+          const completeSubscriptionReplacement = {
             subscriptionId: finalSubscription.subscriptionId,
+            id: finalSubscription.subscriptionId,
             planId: finalSubscription.planId,
+            paypalPlanId: finalSubscription.paypalPlanId,
             status: paypalStatus,
             nextBillingDate: paypalNextBilling,
             lastChargedAt: paypalLastPayment,
             createdAt: finalSubscription.createdAt,
             updatedAt: new Date().toISOString(),
-            dataSource: 'paypal_live'
+            dataSource: 'paypal_authoritative',
+            lastPayPalSync: new Date().toISOString(),
+            isNativePayPal: finalSubscription.isNativePayPal || false
           };
 
-          console.log('✅ FORCED update with PayPal authoritative data:', {
-            nextBillingDate: paypalNextBilling,
-            lastChargedAt: paypalLastPayment,
-            status: paypalStatus
+          // COMPLETELY REPLACE the entire subscription object in Firebase
+          const updates: any = {
+            'subscription': completeSubscriptionReplacement
+          };
+
+          console.log('🔧 COMPLETELY REPLACING Firebase subscription with PayPal data:', completeSubscriptionReplacement);
+          await adminDb.collection('users').doc(uid).update(updates);
+          console.log('✅ Firebase COMPLETE REPLACEMENT completed');
+
+          // Return ONLY PayPal's data - ignore any cached data
+          finalSubscription = completeSubscriptionReplacement;
+          console.log('✅ FORCED COMPLETE REPLACEMENT with PayPal authoritative data:', {
+            paypalNextBilling,
+            paypalLastPayment,
+            paypalStatus,
+            message: 'All Firebase cached dates have been purged and replaced'
           });
         } else {
-          console.error('❌ PayPal API returned invalid billing info - subscription may be invalid');
-          // If PayPal doesn't have billing info, the subscription might be cancelled or invalid
-          finalSubscription.status = 'error';
+          console.error('❌ PayPal data fetch failed - this should not happen for active subscriptions');
+          // For active subscriptions, we should always be able to get PayPal data
+          // If we can't, there might be a configuration issue
         }
-      } catch (error) {
-        console.error('❌ CRITICAL: Failed to fetch PayPal data for active subscription:', error);
-        // For active subscriptions, we must have PayPal data - mark as error if we can't get it
-        finalSubscription.status = 'error';
+      } catch (paypalError) {
+        console.error('❌ CRITICAL: Error fetching PayPal data for active subscription:', paypalError);
+        // Log this as a critical error since we should always be able to fetch PayPal data
       }
     }
 

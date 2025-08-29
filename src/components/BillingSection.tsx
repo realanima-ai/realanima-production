@@ -34,15 +34,19 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
 
     try {
       const token = await user.getIdToken();
-      // AGGRESSIVE cache busting and force fresh PayPal data
-      const response = await fetch(`/api/subscription/status?t=${Date.now()}&force_paypal=true&no_cache=${Math.random()}`, {
+      // ULTRA AGGRESSIVE cache busting and force fresh PayPal data
+      const timestamp = Date.now();
+      const randomId = Math.random().toString(36);
+      const response = await fetch(`/api/subscription/status?force_paypal=true&t=${timestamp}&r=${randomId}&bust_cache=true&no_firebase_cache=true`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
           'Pragma': 'no-cache',
-          'Expires': '0'
+          'Expires': '0',
+          'If-Modified-Since': '0',
+          'X-Force-Fresh': 'true'
         },
         cache: 'no-store'
       });
