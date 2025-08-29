@@ -34,12 +34,16 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
 
     try {
       const token = await user.getIdToken();
-      const response = await fetch('/api/subscription/status', {
+      // Force fresh PayPal data with cache busting
+      const response = await fetch(`/api/subscription/status?t=${Date.now()}&force=true`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
         },
+        cache: 'no-store'
       });
 
       if (response.ok) {

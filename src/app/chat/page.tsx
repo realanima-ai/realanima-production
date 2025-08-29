@@ -768,25 +768,30 @@ function Chat() {
                           const [showUpgradePrompt, setShowUpgradePrompt] = useState(false);
                           const [planLoaded, setPlanLoaded] = useState(false);
 
-                          // Fetch billing data
-                          const fetchBillingData = async (forceRefresh = false) => {
+                          // Fetch billing data - ALWAYS force fresh PayPal data
+                          const fetchBillingData = async (forceRefresh = true) => {
                             if (!user) return;
 
                             try {
                               const token = await user.getIdToken();
-                              const url = `/api/subscription/status${forceRefresh ? `?t=${Date.now()}` : ''}`;
+                              // Always force fresh data by adding timestamp and no-cache headers
+                              const url = `/api/subscription/status?t=${Date.now()}&force=true`;
                               const response = await fetch(url, {
                                 method: 'GET',
                                 headers: {
                                   'Authorization': `Bearer ${token}`,
                                   'Content-Type': 'application/json',
+                                  'Cache-Control': 'no-cache, no-store, must-revalidate',
+                                  'Pragma': 'no-cache'
                                 },
-                                cache: forceRefresh ? 'no-store' : 'default'
+                                cache: 'no-store'
                               });
 
                               if (response.ok) {
                                 const data = await response.json();
-                                console.log('💾 Updated billing data:', data);
+                                console.log('🔄 FRESH billing data from PayPal:', data);
+                                console.log('📅 Next billing date from API:', data.subscription?.nextBillingDate);
+                                console.log('💳 Last charged from API:', data.subscription?.lastChargedAt);
                                 setBillingData(data);
                               }
                             } catch (error) {
@@ -828,7 +833,12 @@ function Chat() {
                             };
 
                             fetchUserData();
-                            fetchBillingData();
+                            // Force fresh billing data on load
+                            fetchBillingData(true);
+
+                            // Force multiple billing data refreshes to ensure PayPal sync
+                            setTimeout(() => fetchBillingData(true), 1000);
+                            setTimeout(() => fetchBillingData(true), 3000);
 
                             // Check if user just came from a successful payment
                             if (typeof window !== 'undefined') {
@@ -2471,7 +2481,7 @@ function Chat() {
                                           <div className="w-2 h-2 bg-green-400 rounded-full mt-1.5 mr-3 flex-shrink-0"></div>
                                           <div>
                                             <span className="text-white font-medium text-sm">Character voices unlocked</span>
-                                            <p className="text-gray-400 text-xs mt-0.5">Authentic voices for each character</p>
+                                            <p className="text-gray-400 text-xs mt-0.5">Each character sounds exactly like they should</p>
                                           </div>
                                         </li>
                                         <li className="flex items-start">
@@ -4772,7 +4782,7 @@ function Chat() {
                                             </button>
                                           </div>
                                         </div>
-                                         <div className="relative">
+                                         <div className="flex-shrink-0 pr-2">
                                           <button
                                             type="button"
                                             onClick={() => {
