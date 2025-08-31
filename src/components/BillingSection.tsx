@@ -138,8 +138,25 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  const formatDate = (dateInput: string | any) => {
+    let date;
+    
+    // Handle different date formats (same logic as formatDateWithTime)
+    if (typeof dateInput === 'string') {
+      date = new Date(dateInput);
+    } else if (dateInput?.seconds) {
+      date = new Date(dateInput.seconds * 1000);
+    } else if (dateInput?._seconds) {
+      date = new Date(dateInput._seconds * 1000);
+    } else {
+      date = new Date(dateInput);
+    }
+    
+    if (isNaN(date.getTime())) {
+      return 'Invalid date';
+    }
+    
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -235,59 +252,13 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
           </span></p>
 
               {subscription.nextBillingDate && (
-            <p>
-              {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {(() => {
-                try {
-                  // Use PayPal's billing date exactly as provided - NO CONVERSION
-                  let date;
-                  if (typeof subscription.nextBillingDate === 'string') {
-                    date = new Date(subscription.nextBillingDate);
-                  } else if (subscription.nextBillingDate?.seconds) {
-                    date = new Date(subscription.nextBillingDate.seconds * 1000);
-                  } else {
-                    date = new Date(subscription.nextBillingDate);
-                  }
-
-                  if (isNaN(date.getTime())) {
-                    return 'Invalid date format';
-                  }
-
-                  // Use the date directly without toISOString() conversion
-                  return formatDateWithTime(subscription.nextBillingDate);
-                } catch (error) {
-                  console.error('Error formatting next billing date:', error);
-                  return 'Error loading date';
-                }
-              })()}
-            </p>
-          )}
+                <p>
+                  {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {formatDateWithTime(subscription.nextBillingDate)}
+                </p>
+              )}
 
               {subscription.lastChargedAt && (
-                <p>Last charged: {(() => {
-                  try {
-                    // Use PayPal's last charged date exactly as provided - NO CONVERSION
-                    let date;
-                    if (typeof subscription.lastChargedAt === 'string') {
-                      date = new Date(subscription.lastChargedAt);
-                    } else if (subscription.lastChargedAt?.seconds) {
-                      date = new Date(subscription.lastChargedAt.seconds * 1000);
-                    } else if (subscription.lastChargedAt?._seconds) {
-                      date = new Date(subscription.lastChargedAt._seconds * 1000);
-                    } else {
-                      date = new Date(subscription.lastChargedAt);
-                    }
-
-                    if (isNaN(date.getTime())) {
-                      return 'Invalid date format';
-                    }
-
-                    // Use the original PayPal date directly
-                    return formatDateWithTime(subscription.lastChargedAt);
-                  } catch (error) {
-                    console.error('Error formatting last charged date:', error);
-                    return 'Error loading date';
-                  }
-                })()}</p>
+                <p>Last charged: {formatDateWithTime(subscription.lastChargedAt)}</p>
               )}
 
               {subscription.cancelledAt && (
