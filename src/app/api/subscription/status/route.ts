@@ -21,7 +21,9 @@ export async function GET(request: NextRequest) {
 
     // Check for force refresh parameter
     const url = new URL(request.url);
-    const forceRefresh = url.searchParams.get('force') === 'true';
+    const forceRefresh = url.searchParams.get('force') === 'true' || 
+                        url.searchParams.get('refresh_paypal') === 'true' ||
+                        url.searchParams.get('force_paypal') === 'true';
 
     // Get user's subscription data
     const userRef = adminDb.collection('users').doc(uid);
@@ -64,17 +66,18 @@ export async function GET(request: NextRequest) {
       console.log(`✅ Created basic subscription data for user ${uid}`);
     }
 
-    // Smart PayPal integration
+    // Smart PayPal integration - always force refresh for real PayPal subscriptions
     const actualSubscriptionId = finalSubscription?.subscriptionId || finalSubscription?.id;
     if (finalSubscription && actualSubscriptionId && actualSubscriptionId.startsWith('I-')) {
-      // Only sync with PayPal for real PayPal subscription IDs
+      // Always force fresh data from PayPal for real subscription IDs
+      console.log('🔄 Forcing fresh PayPal data fetch for subscription:', actualSubscriptionId);
       const smartPayPalService = new SmartPayPalService();
 
       try {
         const updatedSubscription = await smartPayPalService.getSubscriptionWithSmartCache(
           actualSubscriptionId,
           finalSubscription,
-          forceRefresh
+          true // Always force refresh for billing management
         );
 
         if (updatedSubscription) {

@@ -148,7 +148,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
 
   const formatDate = (dateInput: string | any) => {
     let date;
-    
+
     // Handle different date formats (same logic as formatDateWithTime)
     if (typeof dateInput === 'string') {
       date = new Date(dateInput);
@@ -159,11 +159,11 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
     } else {
       date = new Date(dateInput);
     }
-    
+
     if (isNaN(date.getTime())) {
       return 'Invalid date';
     }
-    
+
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -173,7 +173,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
 
   const formatDateWithTime = (dateInput: string | any) => {
     let date;
-    
+
     // Handle different PayPal date formats
     if (typeof dateInput === 'string') {
       date = new Date(dateInput);
@@ -184,11 +184,11 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
     } else {
       date = new Date(dateInput);
     }
-    
+
     if (isNaN(date.getTime())) {
       return 'Invalid date';
     }
-    
+
     return date.toLocaleString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -280,19 +280,23 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
               {subscription.nextBillingDate && (
                 <p>
                   {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {formatDateWithTime(subscription.nextBillingDate)}
-                  {refreshing && <span className="text-blue-400 ml-2">(Updating...)</span>}
                 </p>
               )}
 
               {subscription.lastChargedAt && (
                 <p>
                   Last charged: {formatDateWithTime(subscription.lastChargedAt)}
-                  {refreshing && <span className="text-blue-400 ml-2">(Updating...)</span>}
                 </p>
               )}
 
               {subscription.cancelledAt && (
                 <p>Cancelled on: {formatDate(subscription.cancelledAt)}</p>
+              )}
+
+              {subscription.status === 'cancelled' && subscription.nextBillingDate && (
+                <p className="text-yellow-400 text-xs mt-1">
+                  Your subscription will end on the access date above.
+                </p>
               )}
             </>
           )}
