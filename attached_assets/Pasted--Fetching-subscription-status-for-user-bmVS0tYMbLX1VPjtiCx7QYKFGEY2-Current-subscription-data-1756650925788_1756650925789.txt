@@ -1,0 +1,161 @@
+📊 Fetching subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+📊 Current subscription data: {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  id: 'I-VG1GY0KEM6DX',
+  planId: 'premium',
+  paypalPlanId: 'P-0VM38301KG7353607NCY5VJQ',
+  status: 'active',
+  nextBillingDate: '2025-09-30T10:00:00Z',
+  lastChargedAt: '2025-08-31T14:24:28Z',
+  createdAt: '2025-08-31T14:32:40.520Z',
+  updatedAt: '2025-08-31T14:32:40.520Z',
+  dataSource: 'paypal_live_forced',
+  lastPayPalSync: '2025-08-31T14:32:40.520Z',
+  isNativePayPal: true
+}
+📊 User data for subscription status: {
+  uid: 'bmVS0tYMbLX1VPjtiCx7QYKFGEY2',
+  currentPlan: 'premium',
+  credits: 200,
+  hasPayerInfo: false,
+  payerInfo: undefined,
+  hasSubscription: true,
+  subscription: {
+    subscriptionId: 'I-VG1GY0KEM6DX',
+    id: 'I-VG1GY0KEM6DX',
+    planId: 'premium',
+    paypalPlanId: 'P-0VM38301KG7353607NCY5VJQ',
+    status: 'active',
+    nextBillingDate: '2025-09-30T10:00:00Z',
+    lastChargedAt: '2025-08-31T14:24:28Z',
+    createdAt: '2025-08-31T14:32:40.520Z',
+    updatedAt: '2025-08-31T14:32:40.520Z',
+    dataSource: 'paypal_live_forced',
+    lastPayPalSync: '2025-08-31T14:32:40.520Z',
+    isNativePayPal: true
+  }
+}
+🚨 FORCING fresh PayPal data fetch for subscription: I-VG1GY0KEM6DX
+📞 Fetching real PayPal subscription details for: I-VG1GY0KEM6DX
+ GET /api/user/profile 200 in 1640ms
+ GET /api/auth/session 200 in 1993ms
+📊 Real PayPal subscription data received: {
+  status: 'ACTIVE',
+  next_billing_time: '2025-09-30T10:00:00Z',
+  last_payment_time: '2025-08-31T14:24:28Z'
+}
+🔥 PayPal REAL DATA (will completely replace cached data): {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  paypalNextBilling: '2025-09-30T10:00:00Z',
+  paypalLastPayment: '2025-08-31T14:24:28Z',
+  paypalStatus: 'active',
+  message: 'FORCING OVERWRITE OF ALL CACHED DATES'
+}
+📊 Fetching subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+📊 Current subscription data: {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  id: 'I-VG1GY0KEM6DX',
+  planId: 'premium',
+  paypalPlanId: 'P-0VM38301KG7353607NCY5VJQ',
+  status: 'active',
+  nextBillingDate: '2025-09-30T10:00:00Z',
+  lastChargedAt: '2025-08-31T14:24:28Z',
+  createdAt: '2025-08-31T14:32:40.520Z',
+  updatedAt: '2025-08-31T14:32:40.520Z',
+  dataSource: 'paypal_live_forced',
+  lastPayPalSync: '2025-08-31T14:32:40.520Z',
+  isNativePayPal: true
+}
+📊 User data for subscription status: {
+  uid: 'bmVS0tYMbLX1VPjtiCx7QYKFGEY2',
+  currentPlan: 'premium',
+  credits: 200,
+  hasPayerInfo: false,
+  payerInfo: undefined,
+  hasSubscription: true,
+  subscription: {
+    subscriptionId: 'I-VG1GY0KEM6DX',
+    id: 'I-VG1GY0KEM6DX',
+    planId: 'premium',
+    paypalPlanId: 'P-0VM38301KG7353607NCY5VJQ',
+    status: 'active',
+    nextBillingDate: '2025-09-30T10:00:00Z',
+    lastChargedAt: '2025-08-31T14:24:28Z',
+    createdAt: '2025-08-31T14:32:40.520Z',
+    updatedAt: '2025-08-31T14:32:40.520Z',
+    dataSource: 'paypal_live_forced',
+    lastPayPalSync: '2025-08-31T14:32:40.520Z',
+    isNativePayPal: true
+  }
+}
+🚨 FORCING fresh PayPal data fetch for subscription: I-VG1GY0KEM6DX
+📞 Fetching real PayPal subscription details for: I-VG1GY0KEM6DX
+💥 NUCLEAR REPLACEMENT completed - all cached dates destroyed and replaced with PayPal data
+ GET /api/subscription/status?t=1756650886010&force=true 200 in 3362ms
+📊 Fetching subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+📊 Current subscription data: {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  id: 'I-VG1GY0KEM6DX',
+  planId: 'premium',
+  paypalPlanId: 'P-0VM38301KG7353607NCY5VJQ',
+  status: 'active',
+  nextBillingDate: '2025-09-30T10:00:00Z',
+  lastChargedAt: '2025-08-31T14:24:28Z',
+  createdAt: '2025-08-31T14:32:40.520Z',
+  updatedAt: '2025-08-31T14:34:49.017Z',
+  dataSource: 'paypal_live_forced',
+  lastPayPalSync: '2025-08-31T14:34:49.017Z',
+  isNativePayPal: true
+}
+📊 User data for subscription status: {
+  uid: 'bmVS0tYMbLX1VPjtiCx7QYKFGEY2',
+  currentPlan: 'premium',
+  credits: 200,
+  hasPayerInfo: false,
+  payerInfo: undefined,
+  hasSubscription: true,
+  subscription: {
+    subscriptionId: 'I-VG1GY0KEM6DX',
+    id: 'I-VG1GY0KEM6DX',
+    planId: 'premium',
+    paypalPlanId: 'P-0VM38301KG7353607NCY5VJQ',
+    status: 'active',
+    nextBillingDate: '2025-09-30T10:00:00Z',
+    lastChargedAt: '2025-08-31T14:24:28Z',
+    createdAt: '2025-08-31T14:32:40.520Z',
+    updatedAt: '2025-08-31T14:34:49.017Z',
+    dataSource: 'paypal_live_forced',
+    lastPayPalSync: '2025-08-31T14:34:49.017Z',
+    isNativePayPal: true
+  }
+}
+🚨 FORCING fresh PayPal data fetch for subscription: I-VG1GY0KEM6DX
+📞 Fetching real PayPal subscription details for: I-VG1GY0KEM6DX
+📊 Real PayPal subscription data received: {
+  status: 'ACTIVE',
+  next_billing_time: '2025-09-30T10:00:00Z',
+  last_payment_time: '2025-08-31T14:24:28Z'
+}
+🔥 PayPal REAL DATA (will completely replace cached data): {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  paypalNextBilling: '2025-09-30T10:00:00Z',
+  paypalLastPayment: '2025-08-31T14:24:28Z',
+  paypalStatus: 'active',
+  message: 'FORCING OVERWRITE OF ALL CACHED DATES'
+}
+📊 Real PayPal subscription data received: {
+  status: 'ACTIVE',
+  next_billing_time: '2025-09-30T10:00:00Z',
+  last_payment_time: '2025-08-31T14:24:28Z'
+}
+🔥 PayPal REAL DATA (will completely replace cached data): {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  paypalNextBilling: '2025-09-30T10:00:00Z',
+  paypalLastPayment: '2025-08-31T14:24:28Z',
+  paypalStatus: 'active',
+  message: 'FORCING OVERWRITE OF ALL CACHED DATES'
+}
+💥 NUCLEAR REPLACEMENT completed - all cached dates destroyed and replaced with PayPal data
+ GET /api/subscription/status?t=1756650887740&force=true 200 in 3606ms
+💥 NUCLEAR REPLACEMENT completed - all cached dates destroyed and replaced with PayPal data
+ GET /api/subscription/status?t=1756650889729&force=true 200 in 1963ms
