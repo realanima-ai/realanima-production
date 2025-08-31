@@ -167,7 +167,7 @@ export async function GET(request: NextRequest) {
             status: paypalStatus,
             nextBillingDate: paypalNextBilling,
             lastChargedAt: paypalLastPayment,
-            createdAt: finalSubscription.createdAt,
+            createdAt: finalSubscription.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             dataSource: 'paypal_live_forced',
             lastPayPalSync: new Date().toISOString(),
