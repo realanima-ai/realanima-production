@@ -137,11 +137,13 @@ export async function GET(request: NextRequest) {
     }
 
     // FORCE FRESH PAYPAL DATA ON EVERY SINGLE REQUEST - NO EXCEPTIONS
-    if (finalSubscription && finalSubscription.subscriptionId) {
-      console.log('🚨 FORCING fresh PayPal data fetch for subscription:', finalSubscription.subscriptionId);
+    // Check for both subscriptionId AND id fields (legacy compatibility)
+    const actualSubscriptionId = finalSubscription?.subscriptionId || finalSubscription?.id;
+    if (finalSubscription && actualSubscriptionId) {
+      console.log('🚨 FORCING fresh PayPal data fetch for subscription:', actualSubscriptionId);
       try {
         const paypalService = new PayPalSubscriptionService();
-        const paypalData = await paypalService.getSubscriptionDetails(finalSubscription.subscriptionId);
+        const paypalData = await paypalService.getSubscriptionDetails(actualSubscriptionId);
 
         if (paypalData) {
           const paypalStatus = paypalData.status?.toLowerCase() || 'unknown';
@@ -149,7 +151,7 @@ export async function GET(request: NextRequest) {
           const paypalLastPayment = paypalData.billing_info?.last_payment?.time || null;
 
           console.log('🔥 PayPal REAL DATA (will completely replace cached data):', {
-            subscriptionId: finalSubscription.subscriptionId,
+            subscriptionId: actualSubscriptionId,
             paypalNextBilling,
             paypalLastPayment,
             paypalStatus,
@@ -158,8 +160,8 @@ export async function GET(request: NextRequest) {
 
           // NUCLEAR OPTION: Completely destroy and rebuild subscription with ONLY PayPal data
           finalSubscription = {
-            subscriptionId: finalSubscription.subscriptionId,
-            id: finalSubscription.subscriptionId,
+            subscriptionId: actualSubscriptionId,
+            id: actualSubscriptionId,
             planId: finalSubscription.planId,
             paypalPlanId: finalSubscription.paypalPlanId,
             status: paypalStatus,
@@ -189,8 +191,8 @@ export async function GET(request: NextRequest) {
         // Don't use cached data if PayPal fetch fails
         return NextResponse.json({ error: 'PayPal verification failed' }, { status: 503 });
       }
-    } else if (finalSubscription && !finalSubscription.subscriptionId) {
-      console.log('⚠️ Subscription exists but missing subscriptionId - this should not happen for native PayPal subscriptions');
+    } else if (finalSubscription && !actualSubscriptionId) {
+      console.log('⚠️ Subscription exists but missing both subscriptionId and id fields');
     }
 
 
