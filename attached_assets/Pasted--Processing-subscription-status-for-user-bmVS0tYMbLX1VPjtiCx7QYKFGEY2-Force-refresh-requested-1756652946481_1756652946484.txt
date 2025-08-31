@@ -1,0 +1,371 @@
+📊 Processing subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+🔍 Force refresh requested: false
+💾 Has cached subscription: true
+📋 Using fresh cached subscription data
+⚡ Smart cache: Using fresh cached data (no PayPal call needed)
+ GET /api/subscription/status 200 in 2989ms
+ GET /api/auth/session 200 in 5651ms
+📊 Processing subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+🔍 Force refresh requested: false
+💾 Has cached subscription: true
+📋 Using fresh cached subscription data
+⚡ Smart cache: Using fresh cached data (no PayPal call needed)
+ GET /api/subscription/status 200 in 758ms
+ ○ Compiling /api/subscription/cancel ...
+ ✓ Compiled /api/subscription/cancel in 1260ms
+🚫 Cancelling subscription for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+📊 User data check: {
+  currentPlan: 'ultimate',
+  hasSubscription: true,
+  hasPayerInfo: false,
+  subscriptionStatus: 'active'
+}
+✅ Subscription cancelled successfully on PayPal
+✅ Successfully cancelled PayPal subscription
+✅ Subscription cancelled successfully for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+📊 User will retain access until: 2025-09-30T10:00:00Z
+ POST /api/subscription/cancel 200 in 6371ms
+ GET /api/user/profile 200 in 328ms
+📊 Processing subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+🔍 Force refresh requested: false
+💾 Has cached subscription: true
+📋 Using fresh cached subscription data
+⚡ Smart cache: Using fresh cached data (no PayPal call needed)
+ GET /api/subscription/status 200 in 1150ms
+ GET /api/user/profile 200 in 339ms
+ ○ Compiling /api/subscription/create-plan ...
+ ✓ Compiled /api/subscription/create-plan in 1171ms
+🔍 Getting existing PayPal subscription plan...
+📋 Plan details: {
+  planId: 'premium',
+  planName: 'Premium Monthly',
+  price: 3.88,
+  credits: 200
+}
+✅ Using existing PayPal plan: P-0VM38301KG7353607NCY5VJQ
+ POST /api/subscription/create-plan 200 in 1204ms
+ ○ Compiling /api/subscription/approve-native ...
+ ✓ Compiled /api/subscription/approve-native in 1007ms
+🎉 Starting native PayPal subscription approval...
+🔍 Processing subscription approval for user bmVS0tYMbLX1VPjtiCx7QYKFGEY2 subscription I-FDNNN6KPVAVC plan premium
+✅ Subscription details retrieved: {
+  status: 'ACTIVE',
+  status_change_note: 'Approve activating subscription',
+  status_update_time: '2025-08-31T15:06:12Z',
+  id: 'I-FDNNN6KPVAVC',
+  plan_id: 'P-0VM38301KG7353607NCY5VJQ',
+  start_time: '2025-08-31T15:05:50Z',
+  quantity: '1',
+  shipping_amount: { currency_code: 'USD', value: '0.0' },
+  subscriber: {
+    email_address: 'sb-995ty34074309@personal.example.com',
+    payer_id: 'RXSB98CHPUBKJ',
+    name: { given_name: 'John', surname: 'Doe' },
+    tenant: 'PAYPAL',
+    shipping_address: { address: [Object] }
+  },
+  billing_info: {
+    outstanding_balance: { currency_code: 'USD', value: '0.0' },
+    cycle_executions: [ [Object] ],
+    last_payment: { amount: [Object], time: '2025-08-31T15:06:11Z' },
+    next_billing_time: '2025-09-30T10:00:00Z',
+    failed_payments_count: 0
+  },
+  create_time: '2025-08-31T15:06:11Z',
+  update_time: '2025-08-31T15:06:12Z',
+  plan_overridden: false,
+  links: [
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/cancel',
+      rel: 'cancel',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'edit',
+      method: 'PATCH'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'self',
+      method: 'GET'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/suspend',
+      rel: 'suspend',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/capture',
+      rel: 'capture',
+      method: 'POST'
+    }
+  ]
+}
+📋 Subscription details: {
+  id: 'I-FDNNN6KPVAVC',
+  status: 'ACTIVE',
+  plan_id: 'P-0VM38301KG7353607NCY5VJQ'
+}
+📊 Using PayPal billing dates: {
+  paypalNextBilling: '2025-09-30T10:00:00Z',
+  paypalLastPayment: '2025-08-31T15:06:11Z',
+  subscriptionStatus: 'ACTIVE'
+}
+✅ Updated user bmVS0tYMbLX1VPjtiCx7QYKFGEY2 with native subscription I-FDNNN6KPVAVC
+ POST /api/subscription/approve-native 200 in 4669ms
+ GET /api/user/profile 200 in 335ms
+📊 Processing subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+🔍 Force refresh requested: false
+💾 Has cached subscription: true
+🔄 Fetching fresh PayPal data (cache stale or force refresh)
+✅ Subscription details retrieved: {
+  status: 'ACTIVE',
+  status_change_note: 'Approve activating subscription',
+  status_update_time: '2025-08-31T15:06:12Z',
+  id: 'I-FDNNN6KPVAVC',
+  plan_id: 'P-0VM38301KG7353607NCY5VJQ',
+  start_time: '2025-08-31T15:05:50Z',
+  quantity: '1',
+  shipping_amount: { currency_code: 'USD', value: '0.0' },
+  subscriber: {
+    email_address: 'sb-995ty34074309@personal.example.com',
+    payer_id: 'RXSB98CHPUBKJ',
+    name: { given_name: 'John', surname: 'Doe' },
+    tenant: 'PAYPAL',
+    shipping_address: { address: [Object] }
+  },
+  billing_info: {
+    outstanding_balance: { currency_code: 'USD', value: '0.0' },
+    cycle_executions: [ [Object] ],
+    last_payment: { amount: [Object], time: '2025-08-31T15:06:11Z' },
+    next_billing_time: '2025-09-30T10:00:00Z',
+    failed_payments_count: 0
+  },
+  create_time: '2025-08-31T15:06:11Z',
+  update_time: '2025-08-31T15:06:12Z',
+  plan_overridden: false,
+  links: [
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/cancel',
+      rel: 'cancel',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'edit',
+      method: 'PATCH'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'self',
+      method: 'GET'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/suspend',
+      rel: 'suspend',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/capture',
+      rel: 'capture',
+      method: 'POST'
+    }
+  ]
+}
+✅ Successfully fetched and normalized PayPal data
+✅ Subscription updated safely in Firestore
+💡 Smart sync: Updated subscription with fresh PayPal data
+ GET /api/subscription/status 200 in 3660ms
+ GET /api/user/profile 200 in 317ms
+ ○ Compiling /chat ...
+ ✓ Compiled /chat in 5s
+ GET /chat 200 in 5375ms
+📊 Processing subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+🔍 Force refresh requested: true
+💾 Has cached subscription: true
+🔄 Fetching fresh PayPal data (cache stale or force refresh)
+ GET /api/user/profile 200 in 1629ms
+📊 Processing subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+🔍 Force refresh requested: true
+💾 Has cached subscription: true
+🔄 Fetching fresh PayPal data (cache stale or force refresh)
+✅ Subscription details retrieved: {
+  status: 'ACTIVE',
+  status_change_note: 'Approve activating subscription',
+  status_update_time: '2025-08-31T15:06:12Z',
+  id: 'I-FDNNN6KPVAVC',
+  plan_id: 'P-0VM38301KG7353607NCY5VJQ',
+  start_time: '2025-08-31T15:05:50Z',
+  quantity: '1',
+  shipping_amount: { currency_code: 'USD', value: '0.0' },
+  subscriber: {
+    email_address: 'sb-995ty34074309@personal.example.com',
+    payer_id: 'RXSB98CHPUBKJ',
+    name: { given_name: 'John', surname: 'Doe' },
+    tenant: 'PAYPAL',
+    shipping_address: { address: [Object] }
+  },
+  billing_info: {
+    outstanding_balance: { currency_code: 'USD', value: '0.0' },
+    cycle_executions: [ [Object] ],
+    last_payment: { amount: [Object], time: '2025-08-31T15:06:11Z' },
+    next_billing_time: '2025-09-30T10:00:00Z',
+    failed_payments_count: 0
+  },
+  create_time: '2025-08-31T15:06:11Z',
+  update_time: '2025-08-31T15:06:12Z',
+  plan_overridden: false,
+  links: [
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/cancel',
+      rel: 'cancel',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'edit',
+      method: 'PATCH'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'self',
+      method: 'GET'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/suspend',
+      rel: 'suspend',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/capture',
+      rel: 'capture',
+      method: 'POST'
+    }
+  ]
+}
+✅ Successfully fetched and normalized PayPal data
+ GET /api/auth/session 200 in 2615ms
+✅ Subscription details retrieved: {
+  status: 'ACTIVE',
+  status_change_note: 'Approve activating subscription',
+  status_update_time: '2025-08-31T15:06:12Z',
+  id: 'I-FDNNN6KPVAVC',
+  plan_id: 'P-0VM38301KG7353607NCY5VJQ',
+  start_time: '2025-08-31T15:05:50Z',
+  quantity: '1',
+  shipping_amount: { currency_code: 'USD', value: '0.0' },
+  subscriber: {
+    email_address: 'sb-995ty34074309@personal.example.com',
+    payer_id: 'RXSB98CHPUBKJ',
+    name: { given_name: 'John', surname: 'Doe' },
+    tenant: 'PAYPAL',
+    shipping_address: { address: [Object] }
+  },
+  billing_info: {
+    outstanding_balance: { currency_code: 'USD', value: '0.0' },
+    cycle_executions: [ [Object] ],
+    last_payment: { amount: [Object], time: '2025-08-31T15:06:11Z' },
+    next_billing_time: '2025-09-30T10:00:00Z',
+    failed_payments_count: 0
+  },
+  create_time: '2025-08-31T15:06:11Z',
+  update_time: '2025-08-31T15:06:12Z',
+  plan_overridden: false,
+  links: [
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/cancel',
+      rel: 'cancel',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'edit',
+      method: 'PATCH'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'self',
+      method: 'GET'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/suspend',
+      rel: 'suspend',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/capture',
+      rel: 'capture',
+      method: 'POST'
+    }
+  ]
+}
+✅ Successfully fetched and normalized PayPal data
+✅ Subscription updated safely in Firestore
+💡 Smart sync: Updated subscription with fresh PayPal data
+ GET /api/subscription/status?t=1756652841223&force=true 200 in 3290ms
+✅ Subscription updated safely in Firestore
+💡 Smart sync: Updated subscription with fresh PayPal data
+ GET /api/subscription/status?t=1756652842226&force=true 200 in 3063ms
+📊 Processing subscription status for user: bmVS0tYMbLX1VPjtiCx7QYKFGEY2
+🔍 Force refresh requested: true
+💾 Has cached subscription: true
+🔄 Fetching fresh PayPal data (cache stale or force refresh)
+✅ Subscription details retrieved: {
+  status: 'ACTIVE',
+  status_change_note: 'Approve activating subscription',
+  status_update_time: '2025-08-31T15:06:12Z',
+  id: 'I-FDNNN6KPVAVC',
+  plan_id: 'P-0VM38301KG7353607NCY5VJQ',
+  start_time: '2025-08-31T15:05:50Z',
+  quantity: '1',
+  shipping_amount: { currency_code: 'USD', value: '0.0' },
+  subscriber: {
+    email_address: 'sb-995ty34074309@personal.example.com',
+    payer_id: 'RXSB98CHPUBKJ',
+    name: { given_name: 'John', surname: 'Doe' },
+    tenant: 'PAYPAL',
+    shipping_address: { address: [Object] }
+  },
+  billing_info: {
+    outstanding_balance: { currency_code: 'USD', value: '0.0' },
+    cycle_executions: [ [Object] ],
+    last_payment: { amount: [Object], time: '2025-08-31T15:06:11Z' },
+    next_billing_time: '2025-09-30T10:00:00Z',
+    failed_payments_count: 0
+  },
+  create_time: '2025-08-31T15:06:11Z',
+  update_time: '2025-08-31T15:06:12Z',
+  plan_overridden: false,
+  links: [
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/cancel',
+      rel: 'cancel',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'edit',
+      method: 'PATCH'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC',
+      rel: 'self',
+      method: 'GET'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/suspend',
+      rel: 'suspend',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-FDNNN6KPVAVC/capture',
+      rel: 'capture',
+      method: 'POST'
+    }
+  ]
+}
+✅ Successfully fetched and normalized PayPal data
+✅ Subscription updated safely in Firestore
+💡 Smart sync: Updated subscription with fresh PayPal data
+ GET /api/subscription/status?t=1756652844281&force=true 200 in 3109ms
