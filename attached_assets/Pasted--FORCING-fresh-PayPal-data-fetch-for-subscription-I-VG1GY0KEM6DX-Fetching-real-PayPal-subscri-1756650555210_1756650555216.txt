@@ -1,0 +1,59 @@
+🚨 FORCING fresh PayPal data fetch for subscription: I-VG1GY0KEM6DX
+📞 Fetching real PayPal subscription details for: I-VG1GY0KEM6DX
+ GET /api/auth/session 200 in 7708ms
+📊 Real PayPal subscription data received: {
+  status: 'ACTIVE',
+  next_billing_time: '2025-09-30T10:00:00Z',
+  last_payment_time: '2025-08-31T14:24:28Z'
+}
+🔥 PayPal REAL DATA (will completely replace cached data): {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  paypalNextBilling: '2025-09-30T10:00:00Z',
+  paypalLastPayment: '2025-08-31T14:24:28Z',
+  paypalStatus: 'active',
+  message: 'FORCING OVERWRITE OF ALL CACHED DATES'
+}
+❌ CRITICAL: PayPal fetch failed: Error: Update() requires either a single JavaScript object or an alternating list of field/value pairs that can be followed by an optional precondition. Value for argument "dataOrField" is not a valid Firestore value. Cannot use "undefined" as a Firestore value (found in field "subscription.createdAt"). If you want to ignore undefined values, enable `ignoreUndefinedProperties`.
+    at GET (src/app/api/subscription/status/route.ts:178:53)
+  176 |
+  177 |           // NUCLEAR UPDATE: Replace entire subscription in Firebase
+> 178 |           await adminDb.collection('users').doc(uid).update({
+      |                                                     ^
+  179 |             'subscription': finalSubscription,
+  180 |             'lastPayPalSync': new Date().toISOString()
+  181 |           });
+ GET /api/subscription/status?t=1756650455727&force=true 503 in 6338ms
+📊 Real PayPal subscription data received: {
+  status: 'ACTIVE',
+  next_billing_time: '2025-09-30T10:00:00Z',
+  last_payment_time: '2025-08-31T14:24:28Z'
+}
+🔥 PayPal REAL DATA (will completely replace cached data): {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  paypalNextBilling: '2025-09-30T10:00:00Z',
+  paypalLastPayment: '2025-08-31T14:24:28Z',
+  paypalStatus: 'active',
+  message: 'FORCING OVERWRITE OF ALL CACHED DATES'
+}
+❌ CRITICAL: PayPal fetch failed: Error: Update() requires either a single JavaScript object or an alternating list of field/value pairs that can be followed by an optional precondition. Value for argument "dataOrField" is not a valid Firestore value. Cannot use "undefined" as a Firestore value (found in field "subscription.createdAt"). If you want to ignore undefined values, enable `ignoreUndefinedProperties`.
+    at GET (src/app/api/subscription/status/route.ts:178:53)
+  176 |
+  177 |           // NUCLEAR UPDATE: Replace entire subscription in Firebase
+> 178 |           await adminDb.collection('users').doc(uid).update({
+      |                                                     ^
+  179 |             'subscription': finalSubscription,
+  180 |             'lastPayPalSync': new Date().toISOString()
+  181 |           });
+ GET /api/subscription/status?t=1756650457748&force=true 503 in 4555ms
+📊 Real PayPal subscription data received: {
+  status: 'ACTIVE',
+  next_billing_time: '2025-09-30T10:00:00Z',
+  last_payment_time: '2025-08-31T14:24:28Z'
+}
+🔥 PayPal REAL DATA (will completely replace cached data): {
+  subscriptionId: 'I-VG1GY0KEM6DX',
+  paypalNextBilling: '2025-09-30T10:00:00Z',
+  paypalLastPayment: '2025-08-31T14:24:28Z',
+  paypalStatus: 'active',
+  message: 'FORCING OVERWRITE OF ALL CACHED DATES'
+}
