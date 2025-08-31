@@ -2541,244 +2541,119 @@ function Chat() {
                             </div>
                           );
 
-                          // Cancel Subscription Modal Component - Exact copy from subscription page
-                          const CancelSubscriptionModal = () => {
-                            const [loadingSubscriptionDetails, setLoadingSubscriptionDetails] = useState(false);
-                            const [cancellingSubscription, setCancellingSubscription] = useState(false);
-
-                            useEffect(() => {
-                              if (showCancelSubscriptionModal) {
-                                setLoadingSubscriptionDetails(true);
-                                
-                                // Fetch detailed subscription info like in subscription page
-                                const fetchSubscriptionDetails = async () => {
-                                  if (user) {
-                                    try {
-                                      const token = await user.getIdToken();
-                                      const response = await fetch('/api/subscription/status', {
-                                        method: 'GET',
-                                        headers: {
-                                          'Authorization': `Bearer ${token}`,
-                                          'Content-Type': 'application/json',
-                                        },
-                                      });
-
-                                      if (response.ok) {
-                                        const data = await response.json();
-                                        setBillingData(data);
-                                      }
-                                    } catch (error) {
-                                      console.error('Error fetching subscription details:', error);
-                                    }
-                                  }
-                                  setLoadingSubscriptionDetails(false);
-                                };
-
-                                fetchSubscriptionDetails();
-                              }
-                            }, [showCancelSubscriptionModal]);
-
-                            return (
-                              <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-                                <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl border border-gray-600/30 shadow-2xl w-full max-w-lg relative overflow-hidden">
-                                  {/* Gradient overlay */}
-                                  <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none"></div>
-                                  
-                                  {/* Content */}
-                                  <div className="relative p-8">
-                                    {/* Header with icon */}
-                                    <div className="text-center mb-6">
-                                      <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-red-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                                        </svg>
-                                      </div>
-                                      <h3 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
-                                        Cancel Subscription?
-                                      </h3>
-                                      <p className="text-gray-400 text-sm">This action will cancel your current plan</p>
+                          // Cancel Subscription Modal Component - Matching subscription page design
+                          const CancelSubscriptionModal = () => (
+                            <div 
+                              className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-all duration-300 ease-out ${
+                                showCancelSubscriptionModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                              }`}
+                              onClick={() => setShowCancelSubscriptionModal(false)}
+                            >
+                              <div className="flex items-center justify-center min-h-screen p-4">
+                                <div 
+                                  className={`max-w-md w-full bg-gray-800/40 backdrop-blur-sm rounded-3xl border border-gray-700/50 p-8 text-center transition-all duration-300 ease-out ${
+                                    showCancelSubscriptionModal ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
+                                  }`}
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <div className="mb-6">
+                                    <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                      <svg className="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                      </svg>
                                     </div>
+                                    <h1 className="text-3xl font-bold text-white mb-2">Cancel Subscription?</h1>
+                                    <p className="text-gray-300">
+                                      You will retain access until your next billing date. No immediate charges will be made.
+                                    </p>
+                                  </div>
 
-                                    {/* Plan info card */}
-                                    {(() => {
-                                      if (loadingSubscriptionDetails) {
-                                        return (
-                                          <div className="flex items-center justify-center py-8">
-                                            <div className="animate-spin rounded-full h-8 w-8 border-2 border-purple-500 border-t-transparent"></div>
-                                            <span className="ml-3 text-gray-300">Loading details...</span>
-                                          </div>
-                                        );
-                                      }
+                                  <div className="bg-gray-700/30 rounded-2xl p-4 mb-6">
+                                    <p className="text-gray-300 text-sm">
+                                      You can resubscribe anytime or contact support if you need assistance.
+                                    </p>
+                                  </div>
 
-                                      const planName = currentUserPlan.charAt(0).toUpperCase() + currentUserPlan.slice(1);
-                                      const plans = [
-                                        { id: 'premium', price: 3.88, credits: '200' },
-                                        { id: 'ultimate', price: 6.88, credits: '500' }
-                                      ];
-                                      const planPrice = plans.find(p => p.id === currentUserPlan)?.price || 0;
-                                      const planCredits = plans.find(p => p.id === currentUserPlan)?.credits || 0;
-                                      
-                                      let nextBillingText = "your next billing date";
-                                      if (billingData?.subscription?.nextBillingDate) {
+                                  <div className="space-y-3">
+                                    <button
+                                      onClick={async () => {
+                                        setShowCancelSubscriptionModal(false);
+
                                         try {
-                                          const subscription = billingData.subscription;
-                                          let date;
-                                          if (typeof subscription.nextBillingDate === 'string') {
-                                            date = new Date(subscription.nextBillingDate);
-                                          } else if (subscription.nextBillingDate?.seconds) {
-                                            date = new Date(subscription.nextBillingDate.seconds * 1000);
-                                          } else {
-                                            date = new Date(subscription.nextBillingDate);
-                                          }
-                                          
-                                          if (!isNaN(date.getTime())) {
-                                            nextBillingText = date.toLocaleDateString('en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              year: 'numeric',
-                                            });
-                                          }
-                                        } catch (error) {
-                                          console.error('Error formatting date:', error);
-                                        }
-                                      }
+                                          if (!user) return;
+                                          const token = await user.getIdToken();
+                                          console.log('🚫 Attempting to cancel subscription...');
 
-                                      return (
-                                        <>
-                                          {/* Current plan card */}
-                                          <div className="bg-gray-800/50 rounded-xl p-6 mb-6 border border-gray-700/30">
-                                            <div className="flex items-center justify-between mb-4">
-                                              <div>
-                                                <h4 className="text-white font-bold text-lg" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
-                                                  {planName} Plan
-                                                </h4>
-                                                <p className="text-gray-400 text-sm">Premium access</p>
-                                              </div>
-                                              <div className="text-right">
-                                                <div className="text-2xl font-bold text-white" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
-                                                  ${planPrice}
-                                                </div>
-                                                <div className="text-gray-400 text-sm">/month</div>
-                                              </div>
-                                            </div>
-                                            <div className="bg-gray-700/30 rounded-lg p-3">
-                                              <p className="text-gray-300 text-sm">
-                                                Access until: <span className="text-white font-medium">{nextBillingText}</span>
-                                              </p>
-                                            </div>
-                                          </div>
+                                          const response = await fetch('/api/subscription/cancel', {
+                                            method: 'POST',
+                                            headers: {
+                                              'Authorization': `Bearer ${token}`,
+                                              'Content-Type': 'application/json',
+                                            },
+                                          });
 
-                                          {/* What happens section */}
-                                          <div className="mb-8">
-                                            <h5 className="text-white font-medium mb-3" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
-                                              What happens after cancellation:
-                                            </h5>
-                                            <div className="space-y-2">
-                                              {[
-                                                "Keep current benefits until " + nextBillingText,
-                                                "Downgrade to Free plan",
-                                                "No more charges will be made",
-                                                "Can resubscribe anytime"
-                                              ].map((item, index) => (
-                                                <div key={index} className="flex items-start space-x-3">
-                                                  <div className="w-2 h-2 bg-gray-400 rounded-full mt-2 flex-shrink-0"></div>
-                                                  <p className="text-gray-300 text-sm">{item}</p>
-                                                </div>
-                                              ))}
-                                            </div>
-                                          </div>
-                                        </>
-                                      );
-                                    })()}
+                                          const result = await response.json();
+                                          console.log('📊 Cancel response:', result);
 
-                                    {/* Action buttons */}
-                                    <div className="flex space-x-3">
-                                      {/* Cancel button */}
-                                      <button
-                                        onClick={async () => {
-                                          if (loadingSubscriptionDetails || cancellingSubscription) return;
-                                          
-                                          setCancellingSubscription(true);
-                                          try {
-                                            const token = await user?.getIdToken();
-                                            const response = await fetch('/api/subscription/cancel', {
-                                              method: 'POST',
-                                              headers: {
-                                                'Authorization': `Bearer ${token}`,
-                                                'Content-Type': 'application/json',
-                                              },
-                                            });
+                                          if (response.ok && result.success) {
+                                            const accessDate = result.accessUntil !== 'immediately' 
+                                              ? new Date(result.accessUntil).toLocaleDateString()
+                                              : 'immediately';
 
-                                            if (response.ok) {
-                                              const result = await response.json();
-                                              setShowCancelSubscriptionModal(false);
-                                              
-                                              // Refresh billing data
-                                              await fetchBillingData(true);
-                                              
-                                              showCustomAlert(
-                                                'Subscription Cancelled',
-                                                `Subscription cancelled successfully!\n\nYou'll keep your current benefits until ${result.accessUntil || 'your next billing date'}.\nAfter that, you'll automatically switch to the Free plan.`,
-                                                { type: 'success' }
-                                              );
-                                            } else {
-                                              const error = await response.json();
-                                              console.error('Cancel subscription error:', error);
-                                              showCustomAlert(
-                                                'Cancellation Failed',
-                                                error.error || 'Failed to cancel subscription. Please try again.',
-                                                { type: 'error' }
-                                              );
-                                            }
-                                          } catch (error) {
-                                            console.error('Error cancelling subscription:', error);
+                                            // Update billing data state immediately with cancelled status
+                                            setBillingData(prev => prev ? {
+                                              ...prev,
+                                              subscription: prev.subscription ? {
+                                                ...prev.subscription,
+                                                status: 'cancelled',
+                                                cancelledAt: new Date().toISOString(),
+                                                cancelReason: 'user_requested',
+                                                nextBillingDate: result.accessUntil || prev.subscription.nextBillingDate,
+                                                planId: prev.subscription.planId || 'unknown'
+                                              } : null
+                                            } : null);
+
                                             showCustomAlert(
-                                              'Error',
-                                              'Network error while cancelling subscription.\nPlease check your connection and try again.',
+                                              'Subscription Cancelled',
+                                              `Your subscription has been cancelled successfully! You'll retain access until ${accessDate}`,
+                                              { type: 'success' }
+                                            );
+
+                                            // Single refresh after cancellation
+                                            await new Promise(resolve => setTimeout(resolve, 1000));
+                                            await fetchBillingData(true); // Force refresh only after cancellation
+                                          } else {
+                                            console.error('❌ Cancel failed:', result);
+                                            showCustomAlert(
+                                              'Cancellation Failed',
+                                              result.error || 'Failed to cancel subscription. Please try again.',
                                               { type: 'error' }
                                             );
-                                          } finally {
-                                            setCancellingSubscription(false);
                                           }
-                                        }}
-                                        disabled={loadingSubscriptionDetails || cancellingSubscription}
-                                        className={`flex-1 font-medium py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center space-x-2 ${
-                                          loadingSubscriptionDetails || cancellingSubscription
-                                            ? 'bg-gray-600 cursor-not-allowed opacity-75'
-                                            : 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white shadow-lg shadow-red-500/25'
-                                        }`}
-                                        style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
-                                      >
-                                        {cancellingSubscription && (
-                                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                                        )}
-                                        <span>{cancellingSubscription ? "Cancelling..." : "Cancel Plan"}</span>
-                                      </button>
-
-                                      {/* Keep Plan button */}
-                                      <button
-                                        onClick={() => {
-                                          setShowCancelSubscriptionModal(false);
-                                        }}
-                                        className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg"
-                                        style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
-                                      >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                        </svg>
-                                        <span>Keep Plan</span>
-                                      </button>
-                                    </div>
-
-                                    {/* Fine print */}
-                                    <p className="text-center text-gray-500 text-xs mt-4">
-                                      You can resubscribe anytime with the same benefits
-                                    </p>
+                                        } catch (error) {
+                                          console.error('❌ Error cancelling subscription:', error);
+                                          showCustomAlert(
+                                            'Error',
+                                            'Failed to cancel subscription. Please try again.',
+                                            { type: 'error' }
+                                          );
+                                        }
+                                      }}
+                                      className="block w-full bg-gradient-to-r from-red-600 to-red-600 text-white py-3 rounded-2xl font-semibold hover:shadow-lg transition-all duration-300"
+                                    >
+                                      Cancel Subscription
+                                    </button>
+                                    <button 
+                                      onClick={() => setShowCancelSubscriptionModal(false)}
+                                      className="block w-full bg-gray-700 text-white py-3 rounded-2xl font-semibold hover:bg-gray-600 transition-all duration-300"
+                                    >
+                                      Keep Subscription
+                                    </button>
                                   </div>
                                 </div>
                               </div>
-                            );
-                          };
+                            </div>
+                          );
 
                           // First Response Voice Modal Component
                           const FirstResponseVoiceModal = () => (
