@@ -190,12 +190,14 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
       return 'Invalid date';
     }
 
+    // Format in UTC to show exact PayPal times without timezone conversion
     return date.toLocaleString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
       hour: 'numeric',
       minute: '2-digit',
+      timeZone: 'UTC',
       timeZoneName: 'short'
     });
   };
