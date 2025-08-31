@@ -26,10 +26,11 @@ interface SubscriptionData {
 const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, onPlanChange }) => {
   const [subscriptionData, setSubscriptionData] = useState<SubscriptionData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const router = useRouter();
 
-  const fetchSubscriptionData = async () => {
+  const fetchSubscriptionData = async (forceRefresh = false) => {
     if (!user) return;
 
     try {
@@ -37,7 +38,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
       // ULTRA AGGRESSIVE cache busting and force fresh PayPal data
       const timestamp = Date.now();
       const randomId = Math.random().toString(36);
-      const response = await fetch(`/api/subscription/status?force_paypal=true&t=${timestamp}&r=${randomId}&bust_cache=true&no_firebase_cache=true`, {
+      const response = await fetch(`/api/subscription/status?force_paypal=true&t=${timestamp}&r=${randomId}&bust_cache=true&no_firebase_cache=true&force_refresh=${forceRefresh}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -46,7 +47,8 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
           'Pragma': 'no-cache',
           'Expires': '0',
           'If-Modified-Since': '0',
-          'X-Force-Fresh': 'true'
+          'X-Force-Fresh': 'true',
+          'X-Force-PayPal-Refresh': forceRefresh ? 'true' : 'false'
         },
         cache: 'no-store'
       });
@@ -68,7 +70,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
 
           if (migrateResponse.ok) {
             // Refetch data after migration
-            return fetchSubscriptionData();
+            return fetchSubscriptionData(forceRefresh);
           }
         }
 
@@ -80,7 +82,13 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
       console.error('Error fetching subscription data:', error);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  };
+
+  const handleRefreshBillingData = async () => {
+    setRefreshing(true);
+    await fetchSubscriptionData(true);
   };
 
   useEffect(() => {
@@ -222,14 +230,32 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
       <div className="bg-gray-800/40 backdrop-blur-sm rounded-xl border border-gray-700/50 p-4">
         <div className="flex items-center justify-between mb-3">
           <h4 className="font-medium text-white">Current Plan</h4>
-          <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-            currentUserPlan === 'premium' 
-              ? 'bg-purple-900/30 text-purple-400' 
-              : currentUserPlan === 'ultimate'
-              ? 'bg-amber-900/30 text-amber-400'
-              : 'bg-gray-900/30 text-gray-400'
-          }`}>
-            {currentUserPlan?.toUpperCase() || 'FREE'}
+          <div className="flex items-center space-x-2">
+            {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && (
+              <Button
+                onClick={handleRefreshBillingData}
+                disabled={refreshing}
+                className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2 py-1 h-auto"
+              >
+                {refreshing ? (
+                  <div className="flex items-center space-x-1">
+                    <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                    <span>Updating...</span>
+                  </div>
+                ) : (
+                  'Refresh Data'
+                )}
+              </Button>
+            )}
+            <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+              currentUserPlan === 'premium' 
+                ? 'bg-purple-900/30 text-purple-400' 
+                : currentUserPlan === 'ultimate'
+                ? 'bg-amber-900/30 text-amber-400'
+                : 'bg-gray-900/30 text-gray-400'
+            }`}>
+              {currentUserPlan?.toUpperCase() || 'FREE'}
+            </div>
           </div>
         </div>
 
@@ -254,11 +280,15 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
               {subscription.nextBillingDate && (
                 <p>
                   {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {formatDateWithTime(subscription.nextBillingDate)}
+                  {refreshing && <span className="text-blue-400 ml-2">(Updating...)</span>}
                 </p>
               )}
 
               {subscription.lastChargedAt && (
-                <p>Last charged: {formatDateWithTime(subscription.lastChargedAt)}</p>
+                <p>
+                  Last charged: {formatDateWithTime(subscription.lastChargedAt)}
+                  {refreshing && <span className="text-blue-400 ml-2">(Updating...)</span>}
+                </p>
               )}
 
               {subscription.cancelledAt && (
