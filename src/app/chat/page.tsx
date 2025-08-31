@@ -3312,8 +3312,18 @@ function Chat() {
 
                                                               console.log('📅 [CHAT] Parsed PayPal date:', date);
 
-                                                              const formatDateWithTime = (dateObj: Date) => {
-                                                                return dateObj.toLocaleString('en-US', {
+                                                              const formatDateWithTime = (originalDate: any) => {
+                                                                // Use PayPal date directly without conversion
+                                                                let finalDate;
+                                                                if (typeof originalDate === 'string') {
+                                                                  finalDate = new Date(originalDate);
+                                                                } else if (originalDate?.seconds) {
+                                                                  finalDate = new Date(originalDate.seconds * 1000);
+                                                                } else {
+                                                                  finalDate = new Date(originalDate);
+                                                                }
+                                                                
+                                                                return finalDate.toLocaleString('en-US', {
                                                                   year: 'numeric',
                                                                   month: 'long',
                                                                   day: 'numeric',
@@ -3327,7 +3337,7 @@ function Chat() {
                                                                 <p>
                                                                   {billingData.subscription.status === 'cancelled' || billingData.subscription.cancelledAt 
                                                                     ? 'Access until:' 
-                                                                    : 'Next billing:'} {formatDateWithTime(date)}
+                                                                    : 'Next billing:'} {formatDateWithTime(paypalDate)}
                                                                 </p>
                                                               );
                                                             } catch (error) {
@@ -3367,8 +3377,20 @@ function Chat() {
 
                                                               console.log('📅 [CHAT] Parsed PayPal last charged date:', date);
 
-                                                              const formatDateWithTime = (dateObj: Date) => {
-                                                                return dateObj.toLocaleString('en-US', {
+                                                              const formatDateWithTime = (originalDate: any) => {
+                                                                // Use PayPal date directly without conversion
+                                                                let finalDate;
+                                                                if (typeof originalDate === 'string') {
+                                                                  finalDate = new Date(originalDate);
+                                                                } else if (originalDate?.seconds) {
+                                                                  finalDate = new Date(originalDate.seconds * 1000);
+                                                                } else if (originalDate?._seconds) {
+                                                                  finalDate = new Date(originalDate._seconds * 1000);
+                                                                } else {
+                                                                  finalDate = new Date(originalDate);
+                                                                }
+                                                                
+                                                                return finalDate.toLocaleString('en-US', {
                                                                   year: 'numeric',
                                                                   month: 'long',
                                                                   day: 'numeric',
@@ -3379,7 +3401,7 @@ function Chat() {
                                                               };
 
                                                               return (
-                                                                <p>Last charged: {formatDateWithTime(date)}</p>
+                                                                <p>Last charged: {formatDateWithTime(paypalDate)}</p>
                                                               );
                                                             } catch (error) {
                                                               console.error('❌ [CHAT] Error formatting last charged date:', error);

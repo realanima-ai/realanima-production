@@ -146,8 +146,24 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
     });
   };
 
-  const formatDateWithTime = (dateString: string) => {
-    const date = new Date(dateString);
+  const formatDateWithTime = (dateInput: string | any) => {
+    let date;
+    
+    // Handle different PayPal date formats
+    if (typeof dateInput === 'string') {
+      date = new Date(dateInput);
+    } else if (dateInput?.seconds) {
+      date = new Date(dateInput.seconds * 1000);
+    } else if (dateInput?._seconds) {
+      date = new Date(dateInput._seconds * 1000);
+    } else {
+      date = new Date(dateInput);
+    }
+    
+    if (isNaN(date.getTime())) {
+      return 'Invalid date';
+    }
+    
     return date.toLocaleString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -222,7 +238,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
             <p>
               {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {(() => {
                 try {
-                  // Use PayPal's billing date exactly as provided
+                  // Use PayPal's billing date exactly as provided - NO CONVERSION
                   let date;
                   if (typeof subscription.nextBillingDate === 'string') {
                     date = new Date(subscription.nextBillingDate);
@@ -236,7 +252,8 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
                     return 'Invalid date format';
                   }
 
-                  return formatDateWithTime(date.toISOString());
+                  // Use the date directly without toISOString() conversion
+                  return formatDateWithTime(subscription.nextBillingDate);
                 } catch (error) {
                   console.error('Error formatting next billing date:', error);
                   return 'Error loading date';
@@ -248,7 +265,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
               {subscription.lastChargedAt && (
                 <p>Last charged: {(() => {
                   try {
-                    // Use PayPal's last charged date exactly as provided
+                    // Use PayPal's last charged date exactly as provided - NO CONVERSION
                     let date;
                     if (typeof subscription.lastChargedAt === 'string') {
                       date = new Date(subscription.lastChargedAt);
@@ -264,7 +281,8 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
                       return 'Invalid date format';
                     }
 
-                    return formatDateWithTime(date.toISOString());
+                    // Use the original PayPal date directly
+                    return formatDateWithTime(subscription.lastChargedAt);
                   } catch (error) {
                     console.error('Error formatting last charged date:', error);
                     return 'Error loading date';
