@@ -136,10 +136,10 @@ export async function GET(request: NextRequest) {
       console.log(`✅ Created subscription data for user ${uid} with plan ${userData.currentPlan}`);
     }
 
-    // ALWAYS fetch fresh PayPal data for ANY subscription with an ID - no cached data fallback
+    // FORCE FRESH PAYPAL DATA ON EVERY SINGLE REQUEST - NO EXCEPTIONS
     if (finalSubscription && finalSubscription.subscriptionId) {
+      console.log('🚨 FORCING fresh PayPal data fetch for subscription:', finalSubscription.subscriptionId);
       try {
-        console.log('🔄 Fetching FRESH PayPal data for subscription:', finalSubscription.subscriptionId);
         const paypalService = new PayPalSubscriptionService();
         const paypalData = await paypalService.getSubscriptionDetails(finalSubscription.subscriptionId);
 
@@ -148,15 +148,16 @@ export async function GET(request: NextRequest) {
           const paypalNextBilling = paypalData.billing_info?.next_billing_time || null;
           const paypalLastPayment = paypalData.billing_info?.last_payment?.time || null;
 
-          console.log('🔍 PayPal AUTHORITATIVE data (will override everything):', {
+          console.log('🔥 PayPal REAL DATA (will completely replace cached data):', {
             subscriptionId: finalSubscription.subscriptionId,
             paypalNextBilling,
             paypalLastPayment,
-            paypalStatus
+            paypalStatus,
+            message: 'FORCING OVERWRITE OF ALL CACHED DATES'
           });
 
-          // COMPLETELY REPLACE subscription object with ONLY PayPal data
-          const completeSubscriptionReplacement = {
+          // NUCLEAR OPTION: Completely destroy and rebuild subscription with ONLY PayPal data
+          finalSubscription = {
             subscriptionId: finalSubscription.subscriptionId,
             id: finalSubscription.subscriptionId,
             planId: finalSubscription.planId,
@@ -166,37 +167,30 @@ export async function GET(request: NextRequest) {
             lastChargedAt: paypalLastPayment,
             createdAt: finalSubscription.createdAt,
             updatedAt: new Date().toISOString(),
-            dataSource: 'paypal_authoritative',
+            dataSource: 'paypal_live_forced',
             lastPayPalSync: new Date().toISOString(),
             isNativePayPal: finalSubscription.isNativePayPal || false
           };
 
-          // COMPLETELY REPLACE the entire subscription object in Firebase
-          const updates: any = {
-            'subscription': completeSubscriptionReplacement
-          };
-
-          console.log('🔧 COMPLETELY REPLACING Firebase subscription with PayPal data:', completeSubscriptionReplacement);
-          await adminDb.collection('users').doc(uid).update(updates);
-          console.log('✅ Firebase COMPLETE REPLACEMENT completed');
-
-          // Return ONLY PayPal's data - ignore any cached data
-          finalSubscription = completeSubscriptionReplacement;
-          console.log('✅ FORCED COMPLETE REPLACEMENT with PayPal authoritative data:', {
-            paypalNextBilling,
-            paypalLastPayment,
-            paypalStatus,
-            message: 'All Firebase cached dates have been purged and replaced'
+          // NUCLEAR UPDATE: Replace entire subscription in Firebase
+          await adminDb.collection('users').doc(uid).update({
+            'subscription': finalSubscription,
+            'lastPayPalSync': new Date().toISOString()
           });
+
+          console.log('💥 NUCLEAR REPLACEMENT completed - all cached dates destroyed and replaced with PayPal data');
         } else {
-          console.error('❌ PayPal data fetch failed - this should not happen for active subscriptions');
-          // For active subscriptions, we should always be able to get PayPal data
-          // If we can't, there might be a configuration issue
+          console.error('❌ CRITICAL: Cannot fetch PayPal data for active subscription');
+          // Don't use cached data if PayPal fetch fails
+          return NextResponse.json({ error: 'Cannot verify subscription with PayPal' }, { status: 503 });
         }
       } catch (paypalError) {
-        console.error('❌ CRITICAL: Error fetching PayPal data for active subscription:', paypalError);
-        // Log this as a critical error since we should always be able to fetch PayPal data
+        console.error('❌ CRITICAL: PayPal fetch failed:', paypalError);
+        // Don't use cached data if PayPal fetch fails
+        return NextResponse.json({ error: 'PayPal verification failed' }, { status: 503 });
       }
+    } else if (finalSubscription && !finalSubscription.subscriptionId) {
+      console.log('⚠️ Subscription exists but missing subscriptionId - this should not happen for native PayPal subscriptions');
     }
 
 
