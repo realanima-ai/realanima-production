@@ -768,41 +768,30 @@ function Chat() {
                           const [showUpgradePrompt, setShowUpgradePrompt] = useState(false);
                           const [planLoaded, setPlanLoaded] = useState(false);
 
-                          // Fetch billing data with smart caching
-                          const fetchBillingData = async (forceRefresh = false) => {
+                          // Fetch billing data - ALWAYS force fresh PayPal data
+                          const fetchBillingData = async (forceRefresh = true) => {
                             if (!user) return;
 
                             try {
                               const token = await user.getIdToken();
-                              // Use smart cache by default, only force refresh when explicitly needed
-                              const url = forceRefresh 
-                                ? `/api/subscription/status?t=${Date.now()}&force=true`
-                                : `/api/subscription/status`;
-
-                              const headers: HeadersInit = {
-                                'Authorization': `Bearer ${token}`,
-                                'Content-Type': 'application/json',
-                              };
-
-                              // Only add no-cache headers when forcing refresh
-                              if (forceRefresh) {
-                                headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
-                                headers['Pragma'] = 'no-cache';
-                              }
-
+                              // Always force fresh data by adding timestamp and no-cache headers
+                              const url = `/api/subscription/status?t=${Date.now()}&force=true`;
                               const response = await fetch(url, {
                                 method: 'GET',
-                                headers,
-                                cache: forceRefresh ? 'no-store' : 'default'
+                                headers: {
+                                  'Authorization': `Bearer ${token}`,
+                                  'Content-Type': 'application/json',
+                                  'Cache-Control': 'no-cache, no-store, must-revalidate',
+                                  'Pragma': 'no-cache'
+                                },
+                                cache: 'no-store'
                               });
 
                               if (response.ok) {
                                 const data = await response.json();
-                                console.log(forceRefresh ? '🔄 FRESH billing data from PayPal:' : '⚡ Smart cached billing data:', data);
-                                if (forceRefresh) {
-                                  console.log('📅 Next billing date from API:', data.subscription?.nextBillingDate);
-                                  console.log('💳 Last charged from API:', data.subscription?.lastChargedAt);
-                                }
+                                console.log('🔄 FRESH billing data from PayPal:', data);
+                                console.log('📅 Next billing date from API:', data.subscription?.nextBillingDate);
+                                console.log('💳 Last charged from API:', data.subscription?.lastChargedAt);
                                 setBillingData(data);
                               }
                             } catch (error) {
@@ -844,37 +833,32 @@ function Chat() {
                             };
 
                             fetchUserData();
-                            // Use smart cache on initial load for faster performance
-                            fetchBillingData(false);
+                            // Force fresh billing data on load
+                            fetchBillingData(true);
 
-                            // Only force refresh from PayPal in specific scenarios
-                            // 1. Check if user just came from payment success
-                            const urlParams = new URLSearchParams(window.location.search);
-                            const fromPayment = urlParams.get('payment');
-                            const fromSubscription = urlParams.get('subscription');
+                            // Force multiple billing data refreshes to ensure PayPal sync
+                            setTimeout(() => fetchBillingData(true), 1000);
+                            setTimeout(() => fetchBillingData(true), 3000);
 
-                            if (fromPayment === 'success' || fromSubscription === 'success') {
-                              // Force refresh only when coming from payment/subscription
-                              console.log('🔄 Payment/subscription detected, forcing PayPal sync');
-                              setTimeout(() => fetchBillingData(true), 1000);
-                            }
-
-                            // Handle payment success (already processed above in fetchBillingData call)
+                            // Check if user just came from a successful payment
                             if (typeof window !== 'undefined') {
                               const urlParams = new URLSearchParams(window.location.search);
                               const fromPayment = urlParams.get('payment');
 
                               if (fromPayment === 'success') {
-                                // Show success message
+                                // Show success message and refresh data immediately
                                 showCustomAlert(
                                   'Payment Successful!',
                                   'Your message credits have been added to your account.',
                                   { type: 'success' }
                                 );
 
-                                // Refresh user data (not subscription - that's handled above)
+                                // Force immediate refresh of user data multiple times to ensure it updates
                                 const refreshUserData = async () => {
-                                  await fetchUserData();
+                                  for (let i = 0; i < 3; i++) {
+                                    await fetchUserData();
+                                    await new Promise(resolve => setTimeout(resolve, 500));
+                                  }
                                 };
 
                                 refreshUserData();
@@ -4411,7 +4395,7 @@ function Chat() {
                                           </div>
                                           <div>
                                             <h4 className="text-white font-medium text-sm">{getCharacterName(character || 'gojo')}</h4>
-                                            <p className="text-gray-400 text-sm">{getCharacterDescription(character || 'gojo')}</p>
+                                            <p className="text-gray-400 text-xs">{getCharacterDescription(character || 'gojo')}</p>
                                           </div>
                                         </div>
                                       </div>
@@ -4496,120 +4480,119 @@ function Chat() {
                                     <div className="flex flex-col h-full">
                                       {/* History Header */}
                                       <div className="p-4 mt-2 border-b border-gray-700/40 bg-gray-900/20">
-                                        <div className="flex                                          <div className="flex items-center justify-between">
-                                            <div className="flex items-center">
-                                              <button 
-                                                onClick={() => {
-                                                  setShowHistorySidebar(false);
-                                                  setShowChatSidebar(true);
-                                                }}
-                                                className="text-gray-400 hover:text-white transition-colors p-1.5 mr-3 rounded-md hover:bg-gray-800/50"
-                                              >
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                                </svg>
-                                              </button>
-                                              <h3 className="text-white font-medium text-base">History</h3>
-                                            </div>
-                                            <div className="flex items-center space-x-2">
-                                              <button
-                                                onClick={() => fetchChatHistory(true)}
-                                                disabled={isLoadingHistory}
-                                                className="text-gray-400 hover:text-white transition-colors p-1.5 rounded-md hover:bg-gray-800/50"
-                                                title="Refresh history"
-                                              >
-                                                <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 ${isLoadingHistory ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                                </svg>
-                                              </button>
-                                              <div className="text-xs text-gray-500">
-                                                {chatHistory.length} conversations
-                                              </div>
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center">
+                                            <button 
+                                              onClick={() => {
+                                                setShowHistorySidebar(false);
+                                                setShowChatSidebar(true);
+                                              }}
+                                              className="text-gray-400 hover:text-white transition-colors p-1.5 mr-3 rounded-md hover:bg-gray-800/50"
+                                            >
+                                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                                              </svg>
+                                            </button>
+                                            <h3 className="text-white font-medium text-base">History</h3>
+                                          </div>
+                                          <div className="flex items-center space-x-2">
+                                            <button
+                                              onClick={() => fetchChatHistory(true)}
+                                              disabled={isLoadingHistory}
+                                              className="text-gray-400 hover:text-white transition-colors p-1.5 rounded-md hover:bg-gray-800/50"
+                                              title="Refresh history"
+                                            >
+                                              <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 ${isLoadingHistory ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                              </svg>
+                                            </button>
+                                            <div className="text-xs text-gray-500">
+                                              {chatHistory.length} conversations
                                             </div>
                                           </div>
                                         </div>
+                                      </div>
 
-                                        {/* History Content */}
-                                        <div className="flex-1 p-4 overflow-y-auto">
-                                          <div className="space-y-4">
-                                            {isLoadingHistory ? (
-                                              <div className="text-center py-12">
-                                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-400 mx-auto mb-3"></div>
-                                                <p className="text-gray-400 text-sm">Loading chat history...</p>
-                                              </div>
-                                            ) : chatHistory.length > 0 ? (
-                                              <div className="space-y-4">
-                                                {chatHistory.map((conversation, index) => {
-                                                  const timeAgo = getTimeAgo(conversation.timestamp);
+                                      {/* History Content */}
+                                      <div className="flex-1 p-4 overflow-y-auto">
+                                        <div className="space-y-4">
+                                          {isLoadingHistory ? (
+                                            <div className="text-center py-12">
+                                              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-400 mx-auto mb-3"></div>
+                                              <p className="text-gray-400 text-sm">Loading chat history...</p>
+                                            </div>
+                                          ) : chatHistory.length > 0 ? (
+                                            <div className="space-y-4">
+                                              {chatHistory.map((conversation, index) => {
+                                                const timeAgo = getTimeAgo(conversation.timestamp);
 
-                                                  return (
-                                                    <div key={conversation.id || index} className="group">
-                                                      {loadingConversation === conversation.id ? (
-                                                          <div className="text-center py-6">
-                                                              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-cyan-400 mx-auto mb-2"></div>
-                                                              <p className="text-gray-400 text-sm">Loading conversation...</p>
-                                                          </div>
-                                                      ) : (
-                                                          <div className="relative border border-gray-700/20 rounded-lg p-3 hover:border-gray-600/30 hover:bg-gray-800/10 transition-all">
-                                                              {/* Header with time and message count */}
-                                                              <div className="flex items-center justify-between mb-3">
-                                                                <div className="flex items-center space-x-2">
-                                                                  <div className="text-xs text-cyan-400 font-medium">{timeAgo}</div>
-                                                                </div>
-                                                                <button
-                                                                  onClick={() => deleteConversation(conversation.id)}
-                                                                  className="opacity-0 group-hover:opacity-100 p-1 rounded text-red-400 hover:text-red-300 hover:bg-red-600/10 transition-all"
-                                                                  title="Delete conversation"
-                                                                >
-                                                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                                  </svg>
-                                                                </button>
+                                                return (
+                                                  <div key={conversation.id || index} className="group">
+                                                    {loadingConversation === conversation.id ? (
+                                                        <div className="text-center py-6">
+                                                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-cyan-400 mx-auto mb-2"></div>
+                                                            <p className="text-gray-400 text-sm">Loading conversation...</p>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="relative border border-gray-700/20 rounded-lg p-3 hover:border-gray-600/30 hover:bg-gray-800/10 transition-all">
+                                                            {/* Header with time and message count */}
+                                                            <div className="flex items-center justify-between mb-3">
+                                                              <div className="flex items-center space-x-2">
+                                                                <div className="text-xs text-cyan-400 font-medium">{timeAgo}</div>
                                                               </div>
-
-                                                              {/* Conversation preview - clickable */}
                                                               <button
-                                                                  onClick={() => loadConversation(conversation.id)}
-                                                                  className="w-full text-left"
-                                                                  disabled={loadingConversation !== null}
+                                                                onClick={() => deleteConversation(conversation.id)}
+                                                                className="opacity-0 group-hover:opacity-100 p-1 rounded text-red-400 hover:text-red-300 hover:bg-red-600/10 transition-all"
+                                                                title="Delete conversation"
                                                               >
-                                                                    <div>
-                                                                          {conversation.lastMessage && (
-                                                                              <div className="bg-gray-800/30 border border-gray-700/20 rounded-lg p-3">
-                                                                                  <div className="text-sm text-gray-200 leading-relaxed line-clamp-2">
-                                                                                      <span className="text-gray-300 font-medium">You:</span> {conversation.lastMessage.length > 80 
-                                                                                          ? conversation.lastMessage.substring(0,                                                                                      80) + '...' 
-                                                                                          : conversation.lastMessage}
-                                                                                  </div>
-                                                                              </div>
-                                                                          )}
-                                                                            {conversation.response && (
-                                                                                <div className="text-sm text-gray-200 leading-relaxed line-clamp-2 mt-2">
-                                                                                    <span className="text-cyan-400 font-medium">{getCharacterName(character || 'gojo')}:</span> {conversation.response.length > 80 
-                                                                                        ? conversation.response.substring(0, 80) + '...' 
-                                                                                        : conversation.response}
-                                                                                </div>
-                                                                            )}
-                                                                        </div>
+                                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                                </svg>
                                                               </button>
-                                                          </div>
-                                                      )}
-                                                          </div>
-                                                  );
-                                                })}
+                                                            </div>
+
+                                                            {/* Conversation preview - clickable */}
+                                                            <button
+                                                                onClick={() => loadConversation(conversation.id)}
+                                                                className="w-full text-left"
+                                                                disabled={loadingConversation !== null}
+                                                            >
+                                                                <div>
+                                                                      {conversation.lastMessage && (
+                                                                          <div className="bg-gray-800/30 border border-gray-700/20 rounded-lg p-3">
+                                                                              <div className="text-sm text-gray-200 leading-relaxed line-clamp-2">
+                                                                                  <span className="text-gray-300 font-medium">You:</span> {conversation.lastMessage.length > 80 
+                                                                                      ? conversation.lastMessage.substring(0,                                                                                  80) + '...' 
+                                                                                      : conversation.lastMessage}
+                                                                              </div>
+                                                                          </div>
+                                                                      )}
+                                                                        {conversation.response && (
+                                                                            <div className="text-sm text-gray-200 leading-relaxed line-clamp-2 mt-2">
+                                                                                <span className="text-cyan-400 font-medium">{getCharacterName(character || 'gojo')}:</span> {conversation.response.length > 80 
+                                                                                    ? conversation.response.substring(0, 80) + '...' 
+                                                                                    : conversation.response}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                        </div>
+                                                );
+                                              })}
+                                            </div>
+                                          ) : (
+                                            <div className="text-center py-16">
+                                              <div className="w-16 h-16 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
                                               </div>
-                                            ) : (
-                                              <div className="text-center py-16">
-                                                <div className="w-16 h-16 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                  </svg>
-                                                </div>
-                                                <h4 className="text-gray-400 text-base font-medium mb-2">No chat history</h4>
-                                                <p className="text-gray-600 text-sm">Start a conversation to see your chat history here</p>
-                                              </div>
-                                            )}
-                                          </div>
+                                              <h4 className="text-gray-400 text-base font-medium mb-2">No chat history</h4>
+                                              <p className="text-gray-600 text-sm">Start a conversation to see your chat history here</p>
+                                            </div>
+                                          )}
                                         </div>
                                       </div>
                                     </div>
