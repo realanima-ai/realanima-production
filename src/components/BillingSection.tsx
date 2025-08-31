@@ -92,7 +92,8 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
   };
 
   useEffect(() => {
-    fetchSubscriptionData();
+    // Always force refresh when billing management is opened to get latest PayPal data
+    fetchSubscriptionData(true);
   }, [user]);
 
   const handleCancelSubscription = async () => {
@@ -203,7 +204,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
     return (
       <div className="flex items-center justify-center py-8">
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-400"></div>
-        <span className="ml-3 text-gray-400">Loading billing info...</span>
+        <span className="ml-3 text-gray-400">Fetching latest billing data from PayPal...</span>
       </div>
     );
   }
@@ -240,10 +241,10 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
                 {refreshing ? (
                   <div className="flex items-center space-x-1">
                     <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                    <span>Updating...</span>
+                    <span>Fetching...</span>
                   </div>
                 ) : (
-                  'Refresh Data'
+                  'Sync PayPal'
                 )}
               </Button>
             )}
