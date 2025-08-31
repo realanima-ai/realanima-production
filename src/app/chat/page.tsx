@@ -768,30 +768,37 @@ function Chat() {
                           const [showUpgradePrompt, setShowUpgradePrompt] = useState(false);
                           const [planLoaded, setPlanLoaded] = useState(false);
 
-                          // Fetch billing data - ALWAYS force fresh PayPal data
-                          const fetchBillingData = async (forceRefresh = true) => {
+                          // Fetch billing data with smart caching
+                          const fetchBillingData = async (forceRefresh = false) => {
                             if (!user) return;
 
                             try {
                               const token = await user.getIdToken();
-                              // Always force fresh data by adding timestamp and no-cache headers
-                              const url = `/api/subscription/status?t=${Date.now()}&force=true`;
+                              // Only force refresh when explicitly needed, otherwise use smart caching
+                              const url = forceRefresh 
+                                ? `/api/subscription/status?t=${Date.now()}&force=true`
+                                : `/api/subscription/status`;
+                              
+                              const headers: Record<string, string> = {
+                                'Authorization': `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                              };
+
+                              // Only add no-cache headers when forcing refresh
+                              if (forceRefresh) {
+                                headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+                                headers['Pragma'] = 'no-cache';
+                              }
+
                               const response = await fetch(url, {
                                 method: 'GET',
-                                headers: {
-                                  'Authorization': `Bearer ${token}`,
-                                  'Content-Type': 'application/json',
-                                  'Cache-Control': 'no-cache, no-store, must-revalidate',
-                                  'Pragma': 'no-cache'
-                                },
-                                cache: 'no-store'
+                                headers,
+                                cache: forceRefresh ? 'no-store' : 'default'
                               });
 
                               if (response.ok) {
                                 const data = await response.json();
-                                console.log('🔄 FRESH billing data from PayPal:', data);
-                                console.log('📅 Next billing date from API:', data.subscription?.nextBillingDate);
-                                console.log('💳 Last charged from API:', data.subscription?.lastChargedAt);
+                                console.log(`${forceRefresh ? '🔄 FRESH' : '📋 CACHED'} billing data:`, data);
                                 setBillingData(data);
                               }
                             } catch (error) {
@@ -833,12 +840,20 @@ function Chat() {
                             };
 
                             fetchUserData();
-                            // Force fresh billing data on load
-                            fetchBillingData(true);
+                            // Load billing data with smart caching on initial load
+                            fetchBillingData(false);
 
-                            // Force multiple billing data refreshes to ensure PayPal sync
-                            setTimeout(() => fetchBillingData(true), 1000);
-                            setTimeout(() => fetchBillingData(true), 3000);
+                            // Only force refresh for specific scenarios
+                            if (typeof window !== 'undefined') {
+                              const urlParams = new URLSearchParams(window.location.search);
+                              const fromPayment = urlParams.get('payment');
+                              const fromSubscription = urlParams.get('subscription');
+                              
+                              // Only force refresh if coming from payment or subscription flow
+                              if (fromPayment === 'success' || fromSubscription === 'success') {
+                                setTimeout(() => fetchBillingData(true), 1000);
+                              }
+                            }
 
                             // Check if user just came from a successful payment
                             if (typeof window !== 'undefined') {
@@ -846,22 +861,18 @@ function Chat() {
                               const fromPayment = urlParams.get('payment');
 
                               if (fromPayment === 'success') {
-                                // Show success message and refresh data immediately
+                                // Show success message and refresh data once
                                 showCustomAlert(
                                   'Payment Successful!',
                                   'Your message credits have been added to your account.',
                                   { type: 'success' }
                                 );
 
-                                // Force immediate refresh of user data multiple times to ensure it updates
-                                const refreshUserData = async () => {
-                                  for (let i = 0; i < 3; i++) {
-                                    await fetchUserData();
-                                    await new Promise(resolve => setTimeout(resolve, 500));
-                                  }
-                                };
-
-                                refreshUserData();
+                                // Single refresh after payment success
+                                setTimeout(async () => {
+                                  await fetchUserData();
+                                  await fetchBillingData(true); // Force refresh only for payment success
+                                }, 1000);
 
                                 // Clean up URL
                                 const newUrl = window.location.pathname;
@@ -870,7 +881,7 @@ function Chat() {
                             }
                           }, [user]);
 
-                          // Auto-refresh user data every 2 minutes
+                          // Auto-refresh user data every 5 minutes (reduced frequency)
                           useEffect(() => {
                             if (!user) return;
 
@@ -893,7 +904,7 @@ function Chat() {
                               } catch (error) {
                                 console.error('Error refreshing user data:', error);
                               }
-                            }, 120000); // Check every 2 minutes
+                            }, 300000); // Check every 5 minutes instead of 2
 
                             return () => clearInterval(interval);
                           }, [user]);
@@ -3596,7 +3607,6 @@ function Chat() {
                                                                     { type: 'success' }
                                                                   );
 
-                                                                  // Force multiple refreshes with cache busting to ensure state consistency
                                                                   // Single refresh after cancellation
                                                                   await new Promise(resolve => setTimeout(resolve, 1000));
                                                                   await fetchBillingData(true); // Force refresh only after cancellation
