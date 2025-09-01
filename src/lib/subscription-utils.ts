@@ -69,9 +69,12 @@ export class SubscriptionDataNormalizer {
     }
 
     const lastSync = new Date(subscription.lastPayPalSync);
-    const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
-    
-    return lastSync < sixHoursAgo;
+    const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+
+    const isSyncStale = lastSync < thirtyMinutesAgo;
+    const isBillingDatePast = subscription.nextBillingDate && new Date(subscription.nextBillingDate) < new Date();
+
+    return isSyncStale || isBillingDatePast;
   }
 
   /**

@@ -73,9 +73,18 @@ export async function POST(request: NextRequest) {
     const paypalNextBilling = subscriptionDetails.billing_info?.next_billing_time;
     const paypalLastPayment = subscriptionDetails.billing_info?.last_payment?.time;
 
+    // Validation: Ensure required billing dates are present
+    if (!paypalNextBilling) {
+      console.error('❌ Missing next_billing_time from PayPal response');
+      return NextResponse.json({ error: 'Invalid billing information from PayPal' }, { status: 500 });
+    }
+
+    // For last payment, fallback if missing (e.g., new subscription)
+    const effectiveLastPayment = paypalLastPayment || now.toISOString();
+
     console.log('📊 Using PayPal billing dates:', {
       paypalNextBilling,
-      paypalLastPayment,
+      paypalLastPayment: effectiveLastPayment,
       subscriptionStatus: subscriptionDetails.status
     });
 
@@ -88,8 +97,8 @@ export async function POST(request: NextRequest) {
         planId: planId,
         paypalPlanId: subscriptionDetails.plan_id,
         // Use PayPal's real billing dates - never calculate them
-        lastChargedAt: paypalLastPayment || now.toISOString(),
-        nextBillingDate: paypalNextBilling || now.toISOString(),
+        lastChargedAt: effectiveLastPayment,
+        nextBillingDate: paypalNextBilling,
         isNativePayPal: true
       },
       credits: plan.credits,

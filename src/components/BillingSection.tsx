@@ -26,11 +26,10 @@ interface SubscriptionData {
 const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, onPlanChange }) => {
   const [subscriptionData, setSubscriptionData] = useState<SubscriptionData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const router = useRouter();
 
-  const fetchSubscriptionData = async (forceRefresh = false) => {
+  const fetchSubscriptionData = async () => {
     if (!user) return;
 
     try {
@@ -38,7 +37,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
       // ULTRA AGGRESSIVE cache busting and force fresh PayPal data
       const timestamp = Date.now();
       const randomId = Math.random().toString(36);
-      const response = await fetch(`/api/subscription/status?force_paypal=true&t=${timestamp}&r=${randomId}&bust_cache=true&no_firebase_cache=true&force_refresh=${forceRefresh}`, {
+      const response = await fetch(`/api/subscription/status?force_paypal=true&t=${timestamp}&r=${randomId}&bust_cache=true&no_firebase_cache=true`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -47,8 +46,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
           'Pragma': 'no-cache',
           'Expires': '0',
           'If-Modified-Since': '0',
-          'X-Force-Fresh': 'true',
-          'X-Force-PayPal-Refresh': forceRefresh ? 'true' : 'false'
+          'X-Force-Fresh': 'true'
         },
         cache: 'no-store'
       });
@@ -70,7 +68,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
 
           if (migrateResponse.ok) {
             // Refetch data after migration
-            return fetchSubscriptionData(forceRefresh);
+            return fetchSubscriptionData();
           }
         }
 
@@ -82,18 +80,11 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
       console.error('Error fetching subscription data:', error);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   };
 
-  const handleRefreshBillingData = async () => {
-    setRefreshing(true);
-    await fetchSubscriptionData(true);
-  };
-
   useEffect(() => {
-    // Always force refresh when billing management is opened to get latest PayPal data
-    fetchSubscriptionData(true);
+    fetchSubscriptionData();
   }, [user]);
 
   const handleCancelSubscription = async () => {
@@ -147,66 +138,57 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
     }
   };
 
-  const formatDate = (dateInput: string | any) => {
-    let date;
-
-    // Handle different date formats (same logic as formatDateWithTime)
-    if (typeof dateInput === 'string') {
-      date = new Date(dateInput);
-    } else if (dateInput?.seconds) {
-      date = new Date(dateInput.seconds * 1000);
-    } else if (dateInput?._seconds) {
-      date = new Date(dateInput._seconds * 1000);
-    } else {
-      date = new Date(dateInput);
-    }
-
-    if (isNaN(date.getTime())) {
-      return 'Invalid date';
-    }
-
-    return date.toLocaleDateString('en-US', {
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
   };
 
-  const formatDateWithTime = (dateInput: string | any) => {
-    let date;
+  // Remove formatDateWithTime since we no longer need time display
+  const formatDateWithTime = (dateInput: any): string => {
+    try {
+      let timestamp: number;
 
-    // Handle different PayPal date formats
-    if (typeof dateInput === 'string') {
-      date = new Date(dateInput);
-    } else if (dateInput?.seconds) {
-      date = new Date(dateInput.seconds * 1000);
-    } else if (dateInput?._seconds) {
-      date = new Date(dateInput._seconds * 1000);
-    } else {
-      date = new Date(dateInput);
-    }
+      if (typeof dateInput === 'string') {
+        timestamp = Date.parse(dateInput);
+      } else if (typeof dateInput === 'number') {
+        timestamp = dateInput > 1e12 ? dateInput : dateInput * 1000;
+      } else if (dateInput?.seconds || dateInput?._seconds) {
+        const secs = dateInput.seconds || dateInput._seconds;
+        const nanos = dateInput.nanoseconds || dateInput._nanoseconds || 0;
+        timestamp = secs * 1000 + Math.floor(nanos / 1e6);
+      } else if (dateInput instanceof Date) {
+        timestamp = dateInput.getTime();
+      } else {
+        throw new Error('Invalid date format');
+      }
 
-    if (isNaN(date.getTime())) {
+      if (isNaN(timestamp)) {
+        throw new Error('Invalid timestamp');
+      }
+
+      const date = new Date(timestamp);
+      return date.toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+      });
+    } catch (error) {
+      console.error('Date formatting error:', error, 'Input:', dateInput);
       return 'Invalid date';
     }
-
-    // Format in UTC to show exact PayPal times without timezone conversion
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: 'UTC',
-      timeZoneName: 'short'
-    });
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-400"></div>
-        <span className="ml-3 text-gray-400">Fetching latest billing data from PayPal...</span>
+        <span className="ml-3 text-gray-400">Loading billing info...</span>
       </div>
     );
   }
@@ -233,32 +215,14 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
       <div className="bg-gray-800/40 backdrop-blur-sm rounded-xl border border-gray-700/50 p-4">
         <div className="flex items-center justify-between mb-3">
           <h4 className="font-medium text-white">Current Plan</h4>
-          <div className="flex items-center space-x-2">
-            {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && (
-              <Button
-                onClick={handleRefreshBillingData}
-                disabled={refreshing}
-                className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2 py-1 h-auto"
-              >
-                {refreshing ? (
-                  <div className="flex items-center space-x-1">
-                    <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                    <span>Fetching...</span>
-                  </div>
-                ) : (
-                  'Sync PayPal'
-                )}
-              </Button>
-            )}
-            <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-              currentUserPlan === 'premium' 
-                ? 'bg-purple-900/30 text-purple-400' 
-                : currentUserPlan === 'ultimate'
-                ? 'bg-amber-900/30 text-amber-400'
-                : 'bg-gray-900/30 text-gray-400'
-            }`}>
-              {currentUserPlan?.toUpperCase() || 'FREE'}
-            </div>
+          <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+            currentUserPlan === 'premium' 
+              ? 'bg-purple-900/30 text-purple-400' 
+              : currentUserPlan === 'ultimate'
+              ? 'bg-amber-900/30 text-amber-400'
+              : 'bg-gray-900/30 text-gray-400'
+          }`}>
+            {currentUserPlan?.toUpperCase() || 'FREE'}
           </div>
         </div>
 
@@ -281,25 +245,63 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
           </span></p>
 
               {subscription.nextBillingDate && (
-                <p>
-                  {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {formatDateWithTime(subscription.nextBillingDate)}
-                </p>
-              )}
+            <p>
+              {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {(() => {
+                try {
+                  // Use PayPal's billing date exactly as provided - NO CONVERSION
+                  let date;
+                  if (typeof subscription.nextBillingDate === 'string') {
+                    date = new Date(subscription.nextBillingDate);
+                  } else if (subscription.nextBillingDate?.seconds) {
+                    date = new Date(subscription.nextBillingDate.seconds * 1000);
+                  } else {
+                    date = new Date(subscription.nextBillingDate);
+                  }
+
+                  if (isNaN(date.getTime())) {
+                    return 'Invalid date format';
+                  }
+
+                  // Use simple date format without time
+                  return formatDate(date.toISOString());
+                } catch (error) {
+                  console.error('Error formatting next billing date:', error);
+                  return 'Error loading date';
+                }
+              })()}
+            </p>
+          )}
 
               {subscription.lastChargedAt && (
-                <p>
-                  Last charged: {formatDateWithTime(subscription.lastChargedAt)}
-                </p>
+                <p>Last charged: {(() => {
+                  try {
+                    // Use PayPal's last charged date exactly as provided - NO CONVERSION
+                    let date;
+                    if (typeof subscription.lastChargedAt === 'string') {
+                      date = new Date(subscription.lastChargedAt);
+                    } else if (subscription.lastChargedAt?.seconds) {
+                      date = new Date(subscription.lastChargedAt.seconds * 1000);
+                    } else if (subscription.lastChargedAt?._seconds) {
+                      date = new Date(subscription.lastChargedAt._seconds * 1000);
+                    } else {
+                      date = new Date(subscription.lastChargedAt);
+                    }
+
+                    if (isNaN(date.getTime())) {
+                      return 'Invalid date format';
+                    }
+
+                    // Use simple date format without time
+                    return formatDate(date.toISOString());
+                  } catch (error) {
+                    console.error('Error formatting last charged date:', error);
+                    return 'Error loading date';
+                  }
+                })()}</p>
               )}
 
               {subscription.cancelledAt && (
                 <p>Cancelled on: {formatDate(subscription.cancelledAt)}</p>
-              )}
-
-              {subscription.status === 'cancelled' && subscription.nextBillingDate && (
-                <p className="text-yellow-400 text-xs mt-1">
-                  Your subscription will end on the access date above.
-                </p>
               )}
             </>
           )}

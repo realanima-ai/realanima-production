@@ -21,9 +21,7 @@ export async function GET(request: NextRequest) {
 
     // Check for force refresh parameter
     const url = new URL(request.url);
-    const forceRefresh = url.searchParams.get('force') === 'true' || 
-                        url.searchParams.get('refresh_paypal') === 'true' ||
-                        url.searchParams.get('force_paypal') === 'true';
+    const forceRefresh = url.searchParams.get('force') === 'true';
 
     // Get user's subscription data
     const userRef = adminDb.collection('users').doc(uid);
@@ -66,18 +64,17 @@ export async function GET(request: NextRequest) {
       console.log(`✅ Created basic subscription data for user ${uid}`);
     }
 
-    // Smart PayPal integration - always force refresh for real PayPal subscriptions
+    // Smart PayPal integration
     const actualSubscriptionId = finalSubscription?.subscriptionId || finalSubscription?.id;
     if (finalSubscription && actualSubscriptionId && actualSubscriptionId.startsWith('I-')) {
-      // Always force fresh data from PayPal for real subscription IDs
-      console.log('🔄 Forcing fresh PayPal data fetch for subscription:', actualSubscriptionId);
+      // Only sync with PayPal for real PayPal subscription IDs
       const smartPayPalService = new SmartPayPalService();
 
       try {
         const updatedSubscription = await smartPayPalService.getSubscriptionWithSmartCache(
           actualSubscriptionId,
           finalSubscription,
-          true // Always force refresh for billing management
+          forceRefresh
         );
 
         if (updatedSubscription) {
@@ -94,8 +91,12 @@ export async function GET(request: NextRequest) {
           }
         }
       } catch (error) {
-        console.error('⚠️ Smart PayPal sync failed, using cached data:', error);
-        // Continue with cached data - graceful degradation
+        const errorDetails = error instanceof Error ? error.message + '\n' + error.stack : String(error);
+        console.error('⚠️ Smart PayPal sync failed:', errorDetails);
+        if (finalSubscription && SubscriptionDataNormalizer.isDataStale(finalSubscription)) {
+          return NextResponse.json({ error: 'Failed to fetch fresh subscription data and cached data is stale' }, { status: 500 });
+        }
+        // Continue with cached data if not stale
       }
     } else if (finalSubscription && actualSubscriptionId) {
       console.log('📝 Legacy subscription detected, using cached data only');

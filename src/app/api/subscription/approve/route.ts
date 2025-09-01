@@ -13,12 +13,12 @@ export async function POST(request: NextRequest) {
     }
 
     const token = authHeader.substring(7);
-    
+
     if (!adminAuth) {
       console.error('❌ Firebase Admin not initialized');
       return NextResponse.json({ error: 'Authentication service not available' }, { status: 500 });
     }
-    
+
     const decodedToken = await adminAuth.verifyIdToken(token);
 
     if (!decodedToken) {
@@ -55,6 +55,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid plan ID' }, { status: 400 });
     }
 
+    // After capturing the order, fetch subscription details from PayPal
+    const paypalService = new PayPalSubscriptionService();
+    const subscriptionDetails = await paypalService.getSubscriptionDetails(capturedOrder.id); // Assuming capturedOrder.id is the subscription ID; adjust if necessary
+
+    // Validate and use PayPal dates
+    const paypalNextBilling = subscriptionDetails.billing_info?.next_billing_time;
+    if (!paypalNextBilling) {
+      console.error('❌ Missing next_billing_time from PayPal');
+      return NextResponse.json({ error: 'Invalid subscription details from PayPal' }, { status: 400 });
+    }
+
+    const paypalLastPayment = subscriptionDetails.billing_info?.last_payment?.time || new Date().toISOString();
+
     // Generate subscription ID
     const subscriptionId = `${decodedToken.uid}-${planId}-${Date.now()}`;
 
@@ -90,7 +103,7 @@ export async function POST(request: NextRequest) {
         console.error('❌ Firebase Admin DB not initialized');
         return NextResponse.json({ error: 'Database not available' }, { status: 500 });
       }
-      
+
       // Save to Firestore using admin SDK
       const subscriptionRef = adminDb.collection('subscriptions').doc(subscriptionId);
       await subscriptionRef.set(subscriptionData);
@@ -101,6 +114,10 @@ export async function POST(request: NextRequest) {
       const userRef = adminDb.collection('users').doc(decodedToken.uid);
       const userDoc = await userRef.get();
 
+      // In subscriptionData, use PayPal dates
+      subscriptionData.nextBillingDate = paypalNextBilling;
+      subscriptionData.lastChargedAt = paypalLastPayment;
+
       if (userDoc.exists) {
         await userRef.update({
           messagesLeft: plan.credits,
@@ -109,8 +126,8 @@ export async function POST(request: NextRequest) {
           subscriptionId: subscriptionId,
           subscriptionStatus: 'active',
           lastMessageReset: new Date(),
-          'subscription.lastChargedAt': new Date().toISOString(),
-          'subscription.nextBillingDate': new Date(Date.now() + (plan.interval === 'MONTH' ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000)).toISOString(),
+          'subscription.lastChargedAt': paypalLastPayment,
+          'subscription.nextBillingDate': paypalNextBilling,
           'subscription.status': 'active',
           'subscription.planId': planId,
           lastUpdated: new Date()
@@ -128,8 +145,8 @@ export async function POST(request: NextRequest) {
           subscriptionStatus: 'active',
           lastMessageReset: new Date(),
           subscription: {
-            lastChargedAt: new Date().toISOString(),
-            nextBillingDate: new Date(Date.now() + (plan.interval === 'MONTH' ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000)).toISOString(),
+            lastChargedAt: paypalLastPayment,
+            nextBillingDate: paypalNextBilling,
             status: 'active',
             planId: planId
           },

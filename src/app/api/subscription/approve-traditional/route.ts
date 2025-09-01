@@ -31,12 +31,12 @@ export async function POST(request: NextRequest) {
     }
 
     const token = authHeader.substring(7);
-    
+
     if (!adminAuth || !adminDb) {
       console.error('❌ Firebase Admin not initialized');
       return NextResponse.json({ error: 'Authentication service not available' }, { status: 500 });
     }
-    
+
     const decodedToken = await adminAuth.verifyIdToken(token);
     const uid = decodedToken.uid;
 
@@ -88,25 +88,28 @@ export async function POST(request: NextRequest) {
 
     const credits = planCredits[planId as keyof typeof planCredits] || 0;
 
-    // Get billing frequency from PayPal subscription details
-    const billingFrequency = subscriptionData.billing_info?.cycle_executions?.[0]?.frequency || { interval_unit: 'DAY', interval_count: 1 };
-    
-    // Calculate next billing date based on actual frequency
-    const nextBillingDate = new Date();
-    if (billingFrequency.interval_unit === 'DAY') {
-      nextBillingDate.setDate(nextBillingDate.getDate() + (billingFrequency.interval_count || 1));
-    } else if (billingFrequency.interval_unit === 'MONTH') {
-      nextBillingDate.setMonth(nextBillingDate.getMonth() + (billingFrequency.interval_count || 1));
-    } else if (billingFrequency.interval_unit === 'YEAR') {
-      nextBillingDate.setFullYear(nextBillingDate.getFullYear() + (billingFrequency.interval_count || 1));
-    } else {
-      // Default to monthly for production
-      nextBillingDate.setMonth(nextBillingDate.getMonth() + 1);
+    // Use PayPal's billing dates
+    const paypalNextBilling = subscriptionData.billing_info?.next_billing_time;
+    const paypalLastPayment = subscriptionData.billing_info?.last_payment?.time;
+
+    // Validation: Ensure required billing dates are present
+    if (!paypalNextBilling) {
+      console.error('❌ Missing next_billing_time from PayPal response');
+      return NextResponse.json({ error: 'Invalid billing information from PayPal' }, { status: 500 });
     }
+
+    const now = new Date();
+    const effectiveLastPayment = paypalLastPayment || now.toISOString();
+    const effectiveNextBilling = paypalNextBilling;
+
+    console.log('📊 Using PayPal billing dates:', {
+      nextBillingDate: effectiveNextBilling,
+      lastPaymentDate: effectiveLastPayment
+    });
 
     // Update user in Firestore
     const userRef = adminDb.collection('users').doc(uid);
-    
+
     await userRef.update({
       subscriptionPlan: planId,
       subscriptionStatus: 'active',
@@ -114,11 +117,11 @@ export async function POST(request: NextRequest) {
       paypalPlanId: subscriptionData.plan_id,
       dailyMessages: credits,
       maxDailyMessages: credits,
-      subscriptionStartDate: new Date().toISOString(),
-      nextBillingDate: nextBillingDate.toISOString(),
-      lastPaymentDate: new Date().toISOString(),
+      subscriptionStartDate: now.toISOString(),
+      nextBillingDate: effectiveNextBilling,
+      lastPaymentDate: effectiveLastPayment,
       paymentMethod: 'paypal_traditional',
-      updatedAt: new Date().toISOString()
+      updatedAt: now.toISOString()
     });
 
     console.log(`✅ Updated user ${uid} with traditional subscription ${subscriptionId}`);

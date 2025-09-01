@@ -621,7 +621,6 @@ function Chat() {
                           const [showCreditModal, setShowCreditModal] = useState(false);
                           const [showFirstResponseVoiceModal, setShowFirstResponseVoiceModal] = useState(false);
                           const [showSubscriptionCelebrationModal, setShowSubscriptionCelebrationModal] = useState(false);
-                          const [showCancelSubscriptionModal, setShowCancelSubscriptionModal] = useState(false);
                           const [isDeleteHistoryLoading, setIsDeleteHistoryLoading] = useState(false);
                           const [modalConfig, setModalConfig] = useState({
                             title: '',
@@ -779,7 +778,7 @@ function Chat() {
                               const url = forceRefresh 
                                 ? `/api/subscription/status?t=${Date.now()}&force=true`
                                 : `/api/subscription/status`;
-                              
+
                               const headers: Record<string, string> = {
                                 'Authorization': `Bearer ${token}`,
                                 'Content-Type': 'application/json'
@@ -849,7 +848,7 @@ function Chat() {
                               const urlParams = new URLSearchParams(window.location.search);
                               const fromPayment = urlParams.get('payment');
                               const fromSubscription = urlParams.get('subscription');
-                              
+
                               // Only force refresh if coming from payment or subscription flow
                               if (fromPayment === 'success' || fromSubscription === 'success') {
                                 setTimeout(() => fetchBillingData(true), 1000);
@@ -2541,167 +2540,6 @@ function Chat() {
                             </div>
                           );
 
-                          // Enhanced Cancel Subscription Modal - Matching subscription page design exactly
-                          const CancelSubscriptionModal = () => (
-                            <div 
-                              className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-all duration-300 ease-out ${
-                                showCancelSubscriptionModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                              }`}
-                              onClick={() => setShowCancelSubscriptionModal(false)}
-                            >
-                              <div className="flex items-center justify-center min-h-screen p-4">
-                                <div 
-                                  className={`bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl border border-gray-600/30 shadow-2xl w-full max-w-lg relative overflow-hidden transition-all duration-300 ease-out ${
-                                    showCancelSubscriptionModal ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
-                                  }`}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  {/* Gradient overlay */}
-                                  <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none"></div>
-                                  
-                                  {/* Content */}
-                                  <div className="relative p-8">
-                                    {/* Header with icon */}
-                                    <div className="text-center mb-6">
-                                      <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-red-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                                        </svg>
-                                      </div>
-                                      <h3 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
-                                        Cancel Subscription?
-                                      </h3>
-                                      <p className="text-gray-300 leading-relaxed">
-                                        We're sorry to see you go! Your subscription will remain active until the end of your billing period.
-                                      </p>
-                                    </div>
-
-                                    {/* Benefits reminder */}
-                                    <div className="bg-gradient-to-r from-gray-800/40 to-gray-700/40 backdrop-blur-sm rounded-xl p-5 mb-6 border border-gray-600/20">
-                                      <h4 className="text-white font-semibold mb-3 text-sm" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
-                                        What you'll lose:
-                                      </h4>
-                                      <ul className="space-y-2 text-gray-300 text-sm">
-                                        <li className="flex items-center">
-                                          <div className="w-1.5 h-1.5 bg-red-400 rounded-full mr-3 flex-shrink-0"></div>
-                                          Authentic character voices
-                                        </li>
-                                        <li className="flex items-center">
-                                          <div className="w-1.5 h-1.5 bg-red-400 rounded-full mr-3 flex-shrink-0"></div>
-                                          {currentUserPlan === 'ultimate' ? '500' : '200'} messages per day
-                                        </li>
-                                        <li className="flex items-center">
-                                          <div className="w-1.5 h-1.5 bg-red-400 rounded-full mr-3 flex-shrink-0"></div>
-                                          Premium conversation quality
-                                        </li>
-                                        <li className="flex items-center">
-                                          <div className="w-1.5 h-1.5 bg-red-400 rounded-full mr-3 flex-shrink-0"></div>
-                                          Priority support
-                                        </li>
-                                      </ul>
-                                    </div>
-
-                                    {/* Action buttons */}
-                                    <div className="flex space-x-3">
-                                      {/* Cancel button */}
-                                      <button
-                                        onClick={async () => {
-                                          setShowCancelSubscriptionModal(false);
-
-                                          try {
-                                            if (!user) return;
-                                            const token = await user.getIdToken();
-                                            console.log('🚫 Attempting to cancel subscription...');
-
-                                            const response = await fetch('/api/subscription/cancel', {
-                                              method: 'POST',
-                                              headers: {
-                                                'Authorization': `Bearer ${token}`,
-                                                'Content-Type': 'application/json',
-                                              },
-                                            });
-
-                                            const result = await response.json();
-                                            console.log('📊 Cancel response:', result);
-
-                                            if (response.ok && result.success) {
-                                              const accessDate = result.accessUntil !== 'immediately' 
-                                                ? new Date(result.accessUntil).toLocaleDateString()
-                                                : 'immediately';
-
-                                              // Update billing data state immediately with cancelled status
-                                              setBillingData(prev => prev ? {
-                                                ...prev,
-                                                subscription: prev.subscription ? {
-                                                  ...prev.subscription,
-                                                  status: 'cancelled',
-                                                  cancelledAt: new Date().toISOString(),
-                                                  cancelReason: 'user_requested',
-                                                  nextBillingDate: result.accessUntil || prev.subscription.nextBillingDate,
-                                                  planId: prev.subscription.planId || 'unknown'
-                                                } : null
-                                              } : null);
-
-                                              showCustomAlert(
-                                                'Subscription Cancelled',
-                                                `Your subscription has been cancelled successfully! You'll retain access until ${accessDate}`,
-                                                { type: 'success' }
-                                              );
-
-                                              // Single refresh after cancellation
-                                              await new Promise(resolve => setTimeout(resolve, 1000));
-                                              await fetchBillingData(true); // Force refresh only after cancellation
-                                            } else {
-                                              console.error('❌ Cancel failed:', result);
-                                              showCustomAlert(
-                                                'Cancellation Failed',
-                                                result.error || 'Failed to cancel subscription. Please try again.',
-                                                { type: 'error' }
-                                              );
-                                            }
-                                          } catch (error) {
-                                            console.error('❌ Error cancelling subscription:', error);
-                                            showCustomAlert(
-                                              'Error',
-                                              'Failed to cancel subscription. Please try again.',
-                                              { type: 'error' }
-                                            );
-                                          }
-                                        }}
-                                        className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg"
-                                        style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
-                                      >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        <span>Cancel Plan</span>
-                                      </button>
-
-                                      {/* Keep Plan button */}
-                                      <button
-                                        onClick={() => {
-                                          setShowCancelSubscriptionModal(false);
-                                        }}
-                                        className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-medium py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg"
-                                        style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
-                                      >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                        </svg>
-                                        <span>Keep Plan</span>
-                                      </button>
-                                    </div>
-
-                                    {/* Fine print */}
-                                    <p className="text-center text-gray-500 text-xs mt-4">
-                                      You can resubscribe anytime with the same benefits
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-
                           // First Response Voice Modal Component
                           const FirstResponseVoiceModal = () => (
                             <div 
@@ -3485,27 +3323,39 @@ function Chat() {
 
                                                               console.log('📅 [CHAT] Parsed PayPal date:', date);
 
-                                                              const formatDateWithTime = (originalDate: any) => {
-                                                                // Use PayPal date directly without conversion
-                                                                let finalDate;
-                                                                if (typeof originalDate === 'string') {
-                                                                  finalDate = new Date(originalDate);
-                                                                } else if (originalDate?.seconds) {
-                                                                  finalDate = new Date(originalDate.seconds * 1000);
-                                                                } else {
-                                                                  finalDate = new Date(originalDate);
-                                                                }
-
-                                                                return finalDate.toLocaleString('en-US', {
-                                                                  year: 'numeric',
-                                                                  month: 'long',
-                                                                  day: 'numeric',
-                                                                  hour: 'numeric',
-                                                                  minute: '2-digit',
-                                                                  timeZone: 'UTC',
-                                                                  timeZoneName: 'short'
-                                                                });
-                                                              };
+                                                              const formatDateWithTime = (originalDate: any): string => {
+  try {
+    let timestamp: number;
+    if (typeof originalDate === 'string') {
+      timestamp = Date.parse(originalDate);
+    } else if (typeof originalDate === 'number') {
+      timestamp = originalDate > 1e12 ? originalDate : originalDate * 1000;
+    } else if (originalDate?.seconds || originalDate?._seconds) {
+      const secs = originalDate.seconds || originalDate._seconds;
+      const nanos = originalDate.nanoseconds || originalDate._nanoseconds || 0;
+      timestamp = secs * 1000 + Math.floor(nanos / 1e6);
+    } else if (originalDate instanceof Date) {
+      timestamp = originalDate.getTime();
+    } else {
+      throw new Error('Invalid date format');
+    }
+    if (isNaN(timestamp)) {
+      throw new Error('Invalid timestamp');
+    }
+    const date = new Date(timestamp);
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    });
+  } catch (error) {
+    console.error('Date formatting error:', error, 'Input:', originalDate);
+    return 'Invalid date';
+  }
+};
 
                                                               return (
                                                                 <p>
@@ -3551,29 +3401,39 @@ function Chat() {
 
                                                               console.log('📅 [CHAT] Parsed PayPal last charged date:', date);
 
-                                                              const formatDateWithTime = (originalDate: any) => {
-                                                                // Use PayPal date directly without conversion
-                                                                let finalDate;
-                                                                if (typeof originalDate === 'string') {
-                                                                  finalDate = new Date(originalDate);
-                                                                } else if (originalDate?.seconds) {
-                                                                  finalDate = new Date(originalDate.seconds * 1000);
-                                                                } else if (originalDate?._seconds) {
-                                                                  finalDate = new Date(originalDate._seconds * 1000);
-                                                                } else {
-                                                                  finalDate = new Date(originalDate);
-                                                                }
-
-                                                                return finalDate.toLocaleString('en-US', {
-                                                                  year: 'numeric',
-                                                                  month: 'long',
-                                                                  day: 'numeric',
-                                                                  hour: 'numeric',
-                                                                  minute: '2-digit',
-                                                                  timeZone: 'UTC',
-                                                                  timeZoneName: 'short'
-                                                                });
-                                                              };
+                                                              const formatDateWithTime = (originalDate: any): string => {
+  try {
+    let timestamp: number;
+    if (typeof originalDate === 'string') {
+      timestamp = Date.parse(originalDate);
+    } else if (typeof originalDate === 'number') {
+      timestamp = originalDate > 1e12 ? originalDate : originalDate * 1000;
+    } else if (originalDate?.seconds || originalDate?._seconds) {
+      const secs = originalDate.seconds || originalDate._seconds;
+      const nanos = originalDate.nanoseconds || originalDate._nanoseconds || 0;
+      timestamp = secs * 1000 + Math.floor(nanos / 1e6);
+    } else if (originalDate instanceof Date) {
+      timestamp = originalDate.getTime();
+    } else {
+      throw new Error('Invalid date format');
+    }
+    if (isNaN(timestamp)) {
+      throw new Error('Invalid timestamp');
+    }
+    const date = new Date(timestamp);
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    });
+  } catch (error) {
+    console.error('Date formatting error:', error, 'Input:', originalDate);
+    return 'Invalid date';
+  }
+};;
 
                                                               return (
                                                                 <p>Last charged: {formatDateWithTime(paypalDate)}</p>
@@ -3725,10 +3585,72 @@ function Chat() {
                                                        billingData.subscription.status === 'active' && 
                                                        !billingData.subscription.cancelledAt && (
                                                         <button
-                                                          onClick={() => {
-                                                            setShowBillingDropdown(false);
-                                                            setShowSettingsModal(false);
-                                                            setShowCancelSubscriptionModal(true);
+                                                          onClick={async () => {
+                                                            const confirmed = window.confirm('Are you sure you want to cancel your subscription? You will retain access until your next billing date.');
+                                                            if (confirmed) {
+                                                              setShowBillingDropdown(false);
+                                                              setShowSettingsModal(false);
+
+                                                              try {
+                                                                if (!user) return;
+                                                                const token = await user.getIdToken();
+                                                                console.log('🚫 Attempting to cancel subscription...');
+
+                                                                const response = await fetch('/api/subscription/cancel', {
+                                                                  method: 'POST',
+                                                                  headers: {
+                                                                    'Authorization': `Bearer ${token}`,
+                                                                    'Content-Type': 'application/json',
+                                                                  },
+                                                                });
+
+                                                                const result = await response.json();
+                                                                console.log('📊 Cancel response:', result);
+
+                                                                if (response.ok && result.success) {
+                                                                  const accessDate = result.accessUntil !== 'immediately' 
+                                                                    ? new Date(result.accessUntil).toLocaleDateString()
+                                                                    : 'immediately';
+
+                                                                  // Update billing data state immediately with cancelled status
+                                                                  setBillingData(prev => prev ? {
+                                                                    ...prev,
+                                                                    subscription: prev.subscription ? {
+                                                                      ...prev.subscription,
+                                                                      status: 'cancelled',
+                                                                      cancelledAt: new Date().toISOString(),
+                                                                      cancelReason: 'user_requested',
+                                                                      nextBillingDate: result.accessUntil || prev.subscription.nextBillingDate,
+                                                                      planId: prev.subscription.planId || 'unknown'
+                                                                    } : null
+                                                                  } : null);
+
+                                                                  showCustomAlert(
+                                                                    'Subscription Cancelled',
+                                                                    `Your subscription has been cancelled successfully! You'll retain access until ${accessDate}`,
+                                                                    { type: 'success' }
+                                                                  );
+
+                                                                  // Single refresh after cancellation
+                                                                  await new Promise(resolve => setTimeout(resolve, 1000));
+                                                                  await fetchBillingData(true); // Force refresh only after cancellation
+                                                                } else {
+                                                                  console.error('❌ Cancel failed:', result);
+                                                                  showCustomAlert(
+                                                                    'Cancellation Failed',
+                                                                    result.error || 'Failed to cancel subscription. Please try again.',
+                                                                    { type: 'error' }
+                                                                  );
+                                                                }
+                                                              } catch (error) {
+                                                                console.error('❌ Error cancelling subscription:', error);
+                                                                showCustomAlert(
+                                                                  'Error',
+                                                                  'Failed to cancel subscription. Please try again.',
+                                                                  { type: 'error' }
+                                                                );
+                                                              }
+                                                            }
                                                           }}
                                                           className="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 px-4 rounded-lg transition-all text-sm"
                                                         >
@@ -3960,9 +3882,6 @@ function Chat() {
 
                               {/* Subscription Celebration Modal */}
                               <SubscriptionCelebrationModal />
-
-                              {/* Cancel Subscription Modal */}
-                              <CancelSubscriptionModal />
 
                               {/* First Response Voice Modal */}
                               <FirstResponseVoiceModal />
