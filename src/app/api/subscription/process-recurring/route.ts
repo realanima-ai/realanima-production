@@ -132,6 +132,8 @@ export async function POST(request: NextRequest) {
       .where('subscription.status', '==', 'cancelled')
       .get();
 
+    console.log(`📊 Found ${cancelledSnapshot.size} cancelled subscriptions to check`);
+
     for (const userDoc of cancelledSnapshot.docs) {
       const userId = userDoc.id;
       const userData = userDoc.data();
