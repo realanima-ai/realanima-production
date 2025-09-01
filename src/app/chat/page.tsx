@@ -53,7 +53,7 @@ export default function ChatPage() {
                             <div className="relative group" ref={menuRef}>
                               <div 
                                 onClick={() => onClick(conversation.id)}
-                                className={`cursor-pointer p-1.5 rounded-md transition-colors ${currentCharacter === conversation.id ? 'bg-cyan-900/30 border border-cyan-800/30' : 'hover:bg-gray-950/60'} flex items-center justify-between`}
+                                className={`cursor-pointer p-1.5 sm:p-2 rounded-md transition-colors ${currentCharacter === conversation.id ? 'bg-cyan-900/30 border border-cyan-800/30' : 'hover:bg-gray-950/60'} flex items-center justify-between`}
                               >
                                 <div className="flex items-center flex-1 min-w-0">
                                   <Image 
@@ -61,9 +61,9 @@ export default function ChatPage() {
                                     alt={conversation.name} 
                                     width={24} 
                                     height={24}
-                                    className="rounded-full flex-shrink-0"
+                                    className="rounded-full flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6"
                                   />
-                                  <span className="ml-2 text-xs truncate">{conversation.name}</span>
+                                  <span className="ml-1.5 sm:ml-2 text-xs sm:text-sm truncate">{conversation.name}</span>
                                 </div>
 
                                 <button
@@ -71,9 +71,9 @@ export default function ChatPage() {
                                     e.stopPropagation();
                                     setShowMenu(!showMenu);
                                   }}
-                                  className="opacity-0 group-hover:opacity-100 p-1 rounded-full hover:bg-gray-800/50 transition-all ml-1 flex-shrink-0"
+                                  className="opacity-0 group-hover:opacity-100 sm:opacity-100 p-1 rounded-full hover:bg-gray-800/50 transition-all ml-1 flex-shrink-0"
                                 >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
                                   </svg>
                                 </button>
@@ -81,14 +81,14 @@ export default function ChatPage() {
 
                               {/* Delete menu */}
                               {showMenu && (
-                                <div className="absolute right-0 top-full mt-1 bg-gray-900/95 border border-gray-800/50 rounded-lg shadow-xl z-50 min-w-[100px]">
+                                <div className="absolute right-0 top-full mt-1 bg-gray-900/95 border border-gray-800/50 rounded-lg shadow-xl z-50 min-w-[120px] sm:min-w-[140px]">
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       onDelete(conversation.id);
                                       setShowMenu(false);
                                     }}
-                                    className="w-full text-left px-3 py-2 text-xs text-gray-300 hover:bg-gray-800/50 rounded-lg transition-colors"
+                                    className="w-full text-left px-3 py-2 text-xs sm:text-sm text-gray-300 hover:bg-gray-800/50 rounded-lg transition-colors"
                                   >
                                     Remove from recents
                                   </button>
@@ -116,25 +116,25 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
       style={{
         // Improve scroll performance by skipping offscreen work
         contentVisibility: 'auto',
-        containIntrinsicSize: '160px 160px'
+        containIntrinsicSize: '140px 140px'
       } as any}
                             >
-      <div className="relative h-40 overflow-hidden rounded-t-xl">
+      <div className="relative h-32 sm:h-36 md:h-40 overflow-hidden rounded-t-xl">
                                 <Image 
                                   src={`/characters/${character.id}.png`}
                                   alt={character.name}
                                   fill
           className="object-cover object-top transition-transform duration-200 group-hover:scale-[1.02] will-change-transform"
           loading="lazy"
-          sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
+          sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 18vw"
                                 />
         {/* Simple top-to-bottom gradient for readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
 
                                 {/* NEW Tag - Top Right of Image */}
                                 {isNew && (
-                                  <div className="absolute top-2 right-2 z-20">
-                                    <div className="bg-gradient-to-r from-purple-600 via-purple-600 to-pink-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-white/30 backdrop-blur-sm">
+                                  <div className="absolute top-1 right-1 sm:top-2 sm:right-2 z-20">
+                                    <div className="bg-gradient-to-r from-purple-600 via-purple-600 to-pink-600 text-white text-[8px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-lg border border-white/30 backdrop-blur-sm">
                                       <div className="tracking-widest">NEW</div>
                                     </div>
                                   </div>
@@ -146,10 +146,10 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                 <div className="absolute top-0 bottom-0 right-0 w-0.5 bg-gradient-to-b from-white/15 via-transparent to-transparent"></div>
                               </div>
 
-      <div className="relative p-3 bg-black/20">
+      <div className="relative p-2 sm:p-3 bg-black/20">
         <div className="relative z-10">
-                                  <h3 className="text-white font-semibold mb-1 text-xs drop-shadow-lg tracking-wide">{character.name}</h3>
-                                  <p className="text-gray-100 text-[10px] drop-shadow-md line-clamp-1 font-medium">{character.description}</p>
+                                  <h3 className="text-white font-semibold mb-1 text-[10px] sm:text-xs drop-shadow-lg tracking-wide leading-tight">{character.name}</h3>
+                                  <p className="text-gray-100 text-[8px] sm:text-[10px] drop-shadow-md line-clamp-1 font-medium">{character.description}</p>
                                 </div>
                               </div>
     </div>
@@ -272,36 +272,36 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
 
                           return (
                             <div className="mb-8">
-                              <div className="flex justify-between items-center mb-4">
+                              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-4">
                                 {searchQuery.trim() ? (
-                                  <h2 className="text-xl font-bold text-white">
+                                  <h2 className="text-lg sm:text-xl font-bold text-white">
                                     Search Results
-                                    <span className="text-sm font-normal text-gray-400 ml-2">
+                                    <span className="text-xs sm:text-sm font-normal text-gray-400 ml-2">
                                       ({filteredCharacters.length} found)
                                     </span>
                                   </h2>
                                 ) : (
-                                  <h2 className="text-xl font-bold text-white">Popular Characters</h2>
+                                  <h2 className="text-lg sm:text-xl font-bold text-white">Popular Characters</h2>
                                 )}
-                                <div className="relative w-80">
+                                <div className="relative w-full sm:w-80 max-w-sm">
                                   <input
                                     type="text"
                                     placeholder="Search characters..."
-                                    className="w-full bg-black/60 text-white text-sm rounded-lg pl-12 pr-10 py-3 border-2 border-gray-700/50 focus:outline-none focus:border-cyan-500/80 shadow-lg"
+                                    className="w-full bg-black/60 text-white text-sm rounded-lg pl-10 sm:pl-12 pr-8 sm:pr-10 py-2.5 sm:py-3 border-2 border-gray-700/50 focus:outline-none focus:border-cyan-500/80 shadow-lg"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                   />
-                                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <div className="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
                                   </div>
                                   {searchQuery && (
                                     <button
                                       onClick={() => setSearchQuery('')}
-                                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                                      className="absolute inset-y-0 right-0 pr-2.5 sm:pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
                                     >
-                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                       </svg>
                                     </button>
@@ -334,7 +334,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                 {/* Scrollable Container with enhanced styling and drag functionality */}
                                 <div 
                                   id="popular-characters-scroll"
-                                  className="flex space-x-4 overflow-x-auto scrollbar-hide pl-0 pr-12 py-2"
+                                  className="flex space-x-2 sm:space-x-3 md:space-x-4 overflow-x-auto scrollbar-hide pl-0 pr-8 sm:pr-12 py-2"
                                   style={{ 
                                     scrollbarWidth: 'none', 
                                     msOverflowStyle: 'none',
@@ -361,7 +361,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                     { id: 'todoroki', name: 'Shoto Todoroki', description: 'My Hero Academia', tier: 'ultimate' },
                                     { id: 'lawliet', name: 'L (Lawliet)', description: 'Death Note', tier: 'premium' },
                                   ].map((char) => (
-                                    <div key={char.id} className="flex-shrink-0 w-52 transform transition-transform duration-200 hover:scale-[1.02]">
+                                    <div key={char.id} className="flex-shrink-0 w-36 sm:w-44 md:w-52 transform transition-transform duration-200 hover:scale-[1.02]">
                                       <CharacterCard 
                                         character={char} 
                                         onClick={() => onSelectCharacter(char.id)}
@@ -455,13 +455,13 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                   display: none;
                                 }
                               `}</style>
-                              <div className="p-6">
-                                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6">
-                                    <div className="mb-4 lg:mb-0">
-                                      <h1 className="text-xl font-medium text-white" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
+                              <div className="p-3 sm:p-4 md:p-6">
+                                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4 sm:mb-6">
+                                    <div className="mb-3 sm:mb-4 lg:mb-0">
+                                      <h1 className="text-lg sm:text-xl font-medium text-white" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
                                         Welcome, <span className="text-cyan-400">{user?.displayName || 'User'}</span>
                                       </h1>
-                                      <p className="text-gray-400 mt-1 text-sm">
+                                      <p className="text-gray-400 mt-1 text-xs sm:text-sm">
                                         Discover and chat with characters
                                       </p>
                                     </div>
@@ -478,11 +478,11 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                 {/* All Characters */}
                                 <div>
                                   {!searchQuery.trim() && (
-                                    <div className="flex justify-between items-center mb-4">
-                                      <h2 className="text-xl font-bold text-white">All Characters</h2>
+                                    <div className="flex justify-between items-center mb-3 sm:mb-4">
+                                      <h2 className="text-lg sm:text-xl font-bold text-white">All Characters</h2>
                                     </div>
                                   )}
-                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3">
                                     {filteredCharacters.map((char) => (
                                       <CharacterCard 
                                         key={char.id} 
@@ -493,9 +493,9 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                   </div>
 
                                   {/* Character Suggestion Message */}
-                                  <div className="mt-16 text-center">
-                                    <div className="text-gray-400 text-sm mb-2 leading-relaxed">
-                                      <p className="mb-3">
+                                  <div className="mt-12 sm:mt-16 text-center px-4">
+                                    <div className="text-gray-400 text-xs sm:text-sm mb-2 leading-relaxed max-w-md mx-auto">
+                                      <p className="mb-2 sm:mb-3">
                                         Can't find who you're looking for?
                                       </p>
                                       <p>
@@ -510,7 +510,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                           className="text-cyan-400 hover:text-cyan-300 cursor-pointer transition-colors duration-200 inline-flex items-center gap-1"
                                         >
                                           here
-                                          <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                          <svg xmlns="http://www.w3.org/2000/svg" className="h-2.5 w-2.5 sm:h-3 sm:w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                           </svg>
                                         </button>
@@ -523,13 +523,25 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                           );
                           };
 
-                        // Main Chat component with minimalist design
+                        // Main Chat component with minimalist design and mobile responsiveness
 function Chat() {
   const { user, signOut, loading } = useAuth();
                           const router = useRouter();
                           const searchParams = useSearchParams();
                           const character = searchParams?.get('character') || null;
                           const [view, setView] = useState('discover'); // Default view is discover
+                          const [isMobile, setIsMobile] = useState(false);
+
+                          // Mobile detection
+                          useEffect(() => {
+                            const checkMobile = () => {
+                              setIsMobile(window.innerWidth < 768);
+                            };
+
+                            checkMobile();
+                            window.addEventListener('resize', checkMobile);
+                            return () => window.removeEventListener('resize', checkMobile);
+                          }, []);
 
                           const [input, setInput] = useState('');
                           const inputRef = useRef<HTMLTextAreaElement>(null);
