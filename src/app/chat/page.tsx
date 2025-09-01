@@ -628,7 +628,8 @@ function Chat() {
                             onConfirm: () => {},
                             type: 'default' as 'default' | 'danger' | 'warning',
                             confirmText: 'Confirm',
-                            cancelText: 'Cancel'
+                            cancelText: 'Cancel',
+                            onCancel: undefined as (() => void) | undefined
                           });
                           const [alertConfig, setAlertConfig] = useState({
                             title: '',
@@ -679,6 +680,7 @@ function Chat() {
                               type?: 'default' | 'danger' | 'warning';
                               confirmText?: string;
                               cancelText?: string;
+                              onCancel?: () => void;
                             }
                           ) => {
                             setModalConfig({
@@ -687,7 +689,8 @@ function Chat() {
                               onConfirm,
                               type: options?.type || 'default',
                               confirmText: options?.confirmText || 'Confirm',
-                              cancelText: options?.cancelText || 'Cancel'
+                              cancelText: options?.cancelText || 'Cancel',
+                              onCancel: options?.onCancel
                             });
                             setShowConfirmModal(true);
                           };
@@ -3224,7 +3227,14 @@ function Chat() {
                                                           {
                                                             type: 'danger',
                                                             confirmText: 'Delete Account',
-                                                            cancelText: 'Keep Account'
+                                                            cancelText: 'Keep Account',
+                                                            onCancel: () => {
+                                                              // Reopen the settings modal when "Keep Account" is clicked
+                                                              setTimeout(() => {
+                                                                setShowSettingsModal(true);
+                                                                setSelectedSettingsTab('account');
+                                                              }, 100);
+                                                            }
                                                           }
                                                         );
                                                       }}
@@ -3796,7 +3806,13 @@ function Chat() {
                               {/* Custom Modals */}
                               <ConfirmModal
                                 isOpen={showConfirmModal}
-                                onClose={() => setShowConfirmModal(false)}
+                                onClose={() => {
+                                  setShowConfirmModal(false);
+                                  // Call onCancel callback if provided
+                                  if (modalConfig.onCancel) {
+                                    modalConfig.onCancel();
+                                  }
+                                }}
                                 onConfirm={modalConfig.onConfirm}
                                 title={modalConfig.title}
                                 message={modalConfig.message}
