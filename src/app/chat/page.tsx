@@ -3060,7 +3060,14 @@ function Chat() {
                                                           {
                                                             type: 'default',
                                                             confirmText: 'Send Email',
-                                                            cancelText: 'Cancel'
+                                                            cancelText: 'Cancel',
+                                                            onCancel: () => {
+                                                              // Reopen the settings modal when "Cancel" is clicked
+                                                              setTimeout(() => {
+                                                                setShowSettingsModal(true);
+                                                                setSelectedSettingsTab('account');
+                                                              }, 100);
+                                                            }
                                                           }
                                                         );
                                                       }}
@@ -3157,7 +3164,14 @@ function Chat() {
                                                           {
                                                             type: 'danger',
                                                             confirmText: isDeleteHistoryLoading ? 'Deleting...' : 'Delete History',
-                                                            cancelText: 'Keep Data'
+                                                            cancelText: 'Keep Data',
+                                                            onCancel: () => {
+                                                              // Reopen the settings modal when "Keep Data" is clicked
+                                                              setTimeout(() => {
+                                                                setShowSettingsModal(true);
+                                                                setSelectedSettingsTab('account');
+                                                              }, 100);
+                                                            }
                                                           }
                                                         );
                                                       }}
