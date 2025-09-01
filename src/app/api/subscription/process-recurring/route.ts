@@ -34,31 +34,49 @@ export async function POST(request: NextRequest) {
       }
 
       const nextBillingDate = new Date(subscription.nextBillingDate);
-      const shouldBill = nextBillingDate <= now;
-
-      // Enhanced debugging
+      
       console.log(`👤 User ${userId}:`);
-      console.log(`   📅 Next billing: ${nextBillingDate.toISOString()}`);
+      console.log(`   📅 Firebase Next billing: ${nextBillingDate.toISOString()}`);
       console.log(`   🕐 Current time: ${now.toISOString()}`);
-      console.log(`   ⏰ Time diff: ${nextBillingDate.getTime() - now.getTime()}ms`);
-      console.log(`   💰 Should bill: ${shouldBill}`);
-      console.log(`   📋 Plan: ${subscription.planId}`);
       console.log(`   🔄 Subscription ID: ${subscription.id}`);
 
-      if (shouldBill) {
-        try {
-          // Get fresh PayPal subscription details
-          const paypalDetails = await paypalService.getSubscriptionDetails(subscription.id);
+      try {
+        // ALWAYS get fresh PayPal subscription details to sync dates
+        console.log(`🔄 Fetching fresh PayPal data for ${subscription.id}...`);
+        const paypalDetails = await paypalService.getSubscriptionDetails(subscription.id);
 
           if (paypalDetails && paypalDetails.status === 'ACTIVE') {
-            // Use PayPal's actual next billing time - NO CUSTOM CALCULATION!
-            const paypalNextBilling = paypalDetails.billing_info?.next_billing_time;
-            
-            if (!paypalNextBilling) {
-              console.error(`❌ No PayPal next_billing_time for subscription ${subscription.id}`);
-              continue;
-            }
+          // Get PayPal's actual next billing time
+          const paypalNextBilling = paypalDetails.billing_info?.next_billing_time;
+          
+          if (!paypalNextBilling) {
+            console.error(`❌ No PayPal next_billing_time for subscription ${subscription.id}`);
+            continue;
+          }
 
+          console.log(`📅 PayPal Next billing: ${paypalNextBilling}`);
+          
+          // Check if PayPal says we should bill NOW
+          const paypalNextBillingDate = new Date(paypalNextBilling);
+          const shouldBill = paypalNextBillingDate <= now;
+          
+          console.log(`   ⏰ PayPal Time diff: ${paypalNextBillingDate.getTime() - now.getTime()}ms`);
+          console.log(`   💰 Should bill: ${shouldBill}`);
+
+          // ALWAYS sync the billing date from PayPal, even if not billing yet
+          if (nextBillingDate.toISOString() !== paypalNextBilling) {
+            console.log(`🔄 Syncing billing date: ${nextBillingDate.toISOString()} → ${paypalNextBilling}`);
+            
+            await adminDb.collection('users').doc(userId).update({
+              'subscription.nextBillingDate': paypalNextBilling,
+              'subscription.lastPayPalSync': now.toISOString(),
+            });
+            
+            console.log(`✅ Billing date synced for user ${userId}`);
+          }
+
+          // Only reset credits if it's actually time to bill
+          if (shouldBill) {
             // Reset credits based on plan
             let newCredits = 30; // free default
             if (subscription.planId === 'premium') {
@@ -69,12 +87,16 @@ export async function POST(request: NextRequest) {
 
             console.log(`💰 Billing user ${userId}: Resetting to ${newCredits} credits, next billing: ${paypalNextBilling}`);
 
-            // Update user data using PayPal's actual billing schedule
+            // Calculate NEXT month's billing date (add 1 month to current PayPal date)
+            const nextMonthBilling = new Date(paypalNextBilling);
+            nextMonthBilling.setMonth(nextMonthBilling.getMonth() + 1);
+
+            // Update user data - reset credits and set next month's billing
             await adminDb.collection('users').doc(userId).update({
               credits: newCredits,
               messagesLeft: newCredits,
               'subscription.lastChargedAt': now.toISOString(),
-              'subscription.nextBillingDate': paypalNextBilling, // Use PayPal's date!
+              'subscription.nextBillingDate': nextMonthBilling.toISOString(),
               'subscription.status': 'active',
             });
 
@@ -83,23 +105,22 @@ export async function POST(request: NextRequest) {
               email: userData.email,
               action: 'credits_renewed',
               newCredits,
-              nextBilling: paypalNextBilling
+              nextBilling: nextMonthBilling.toISOString()
             });
 
             processed++;
             console.log(`✅ Renewed credits for user ${userId}: ${newCredits} credits`);
           } else {
-            console.log(`⚠️ PayPal subscription ${subscription.id} is not active`);
-          }
-        } catch (error) {
-          console.error(`❌ Error processing billing for user ${userId}:`, error);
-          results.push({
-            userId,
-            email: userData.email,
-            action: 'error',
-            error: error instanceof Error ? error.message : 'Unknown error'
-          });
+          console.log(`⚠️ PayPal subscription ${subscription.id} is not active`);
         }
+      } catch (error) {
+        console.error(`❌ Error processing billing for user ${userId}:`, error);
+        results.push({
+          userId,
+          email: userData.email,
+          action: 'error',
+          error: error instanceof Error ? error.message : 'Unknown error'
+        });
       }
     }
 
