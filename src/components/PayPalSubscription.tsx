@@ -66,34 +66,12 @@ export default function PayPalSubscription({ planId, onSuccess, onError }: PayPa
                 throw new Error('Please sign in to subscribe');
               }
 
-              const token = await user.getIdToken();
+              // Use the pre-configured PayPal plan ID directly
+              console.log('✅ Using pre-configured PayPal plan:', plan.paypalPlanId);
 
-              // Get or create the PayPal plan ID
-              const response = await fetch('/api/subscription/create-plan', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                  planId,
-                  planName: plan.name,
-                  price: plan.price,
-                  credits: plan.credits,
-                }),
-              });
-
-              const planData = await response.json();
-
-              if (!response.ok) {
-                throw new Error(planData.error || 'Failed to create subscription plan');
-              }
-
-              console.log('✅ Using PayPal plan:', planData.paypalPlanId);
-
-              // Create subscription using PayPal's native system
+              // Create subscription using PayPal's native system with existing plan ID
               return actions.subscription.create({
-                plan_id: planData.paypalPlanId
+                plan_id: plan.paypalPlanId
               });
 
             } catch (error) {
