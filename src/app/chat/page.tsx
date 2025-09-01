@@ -1291,6 +1291,49 @@ function Chat() {
                             return groups;
                           };
 
+                          // Helper function to format PayPal dates
+                          const formatPayPalDate = (dateInput: any): string => {
+                            try {
+                              if (!dateInput) {
+                                return 'No date available';
+                              }
+
+                              let date: Date;
+
+                              // Handle PayPal's exact date formats without conversion
+                              if (typeof dateInput === 'string') {
+                                // PayPal returns ISO strings like "2025-10-01T10:00:00Z"
+                                date = new Date(dateInput);
+                              } else if (dateInput.seconds) {
+                                // Firestore timestamp
+                                date = new Date(dateInput.seconds * 1000);
+                              } else if (dateInput._seconds) {
+                                // Alternative Firestore format
+                                date = new Date(dateInput._seconds * 1000);
+                              } else if (dateInput instanceof Date) {
+                                date = dateInput;
+                              } else {
+                                console.error('Unknown date format from PayPal:', dateInput);
+                                return 'Invalid date format';
+                              }
+
+                              if (isNaN(date.getTime())) {
+                                console.error('Invalid date from PayPal:', dateInput);
+                                return 'Invalid date';
+                              }
+
+                              // Simple, clean date display
+                              return date.toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                              });
+                            } catch (error) {
+                              console.error('PayPal date formatting error:', error, 'Input:', dateInput);
+                              return 'Error formatting date';
+                            }
+                          };
+
                           // Helper function to format time ago
                           const getTimeAgo = (timestamp: any) => {
                             console.log('🔍 Processing timestamp:', timestamp, 'Type:', typeof timestamp);
