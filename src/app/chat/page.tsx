@@ -12,23 +12,11 @@ import { useSearchParams } from 'next/navigation';
                         import BillingSection from '@/components/BillingSection';
                         import ChatSupportBubble from '@/components/ChatSupportBubble';
 import Link from 'next/link';
-import { useMediaQuery } from 'usehooks-ts'; // Import useMediaQuery hook
-import { MobileLayout } from '@/components/MobileLayout'; // Import MobileLayout
-import clsx from 'clsx'; // Import clsx for conditional class names
-
-// Assume you have a CSS module for classes like 'input', 'mobile-touch-target', etc.
-// import classes from './ChatPage.module.css';
-// For simplicity, we'll use inline styles and direct class names here,
-// but in a real project, you'd likely use CSS modules or a styling library.
-const classes = {
-  input: '', // Placeholder for CSS module class
-};
-
 
 // Wrap the Chat component in a Suspense boundary to satisfy Next.js requirements
 export default function ChatPage() {
   return (
-    <Suspense fallback={<div />}>
+    <Suspense fallback={<div />}> 
       <Chat />
     </Suspense>
   );
@@ -63,15 +51,15 @@ export default function ChatPage() {
 
                           return (
                             <div className="relative group" ref={menuRef}>
-                              <div
+                              <div 
                                 onClick={() => onClick(conversation.id)}
                                 className={`cursor-pointer p-1.5 rounded-md transition-colors ${currentCharacter === conversation.id ? 'bg-cyan-900/30 border border-cyan-800/30' : 'hover:bg-gray-950/60'} flex items-center justify-between`}
                               >
                                 <div className="flex items-center flex-1 min-w-0">
-                                  <Image
-                                    src={conversation.image}
-                                    alt={conversation.name}
-                                    width={24}
+                                  <Image 
+                                    src={conversation.image} 
+                                    alt={conversation.name} 
+                                    width={24} 
                                     height={24}
                                     className="rounded-full flex-shrink-0"
                                   />
@@ -122,7 +110,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                           const isNew = newCharacters.includes(character.id);
 
                           return (
-    <div
+    <div 
       className="border border-white/10 rounded-xl overflow-hidden transition-transform duration-150 hover:border-white/20 cursor-pointer bg-white/5 hover:scale-[1.01] group relative transform-gpu"
       onClick={onClick}
       style={{
@@ -132,7 +120,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
       } as any}
                             >
       <div className="relative h-40 overflow-hidden rounded-t-xl">
-                                <Image
+                                <Image 
                                   src={`/characters/${character.id}.png`}
                                   alt={character.name}
                                   fill
@@ -196,9 +184,9 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                             const container = document.getElementById('popular-characters-scroll');
                             if (container) {
                               const scrollAmount = direction === 'left' ? -320 : 320;
-                              container.scrollBy({
-                                left: scrollAmount,
-                                behavior: 'smooth'
+                              container.scrollBy({ 
+                                left: scrollAmount, 
+                                behavior: 'smooth' 
                               });
 
                               // Update arrow visibility after scroll animation
@@ -327,13 +315,13 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                 <button
                                   onClick={() => scrollContainer('left')}
                                   className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-black/90 hover:bg-black text-white p-3 rounded-full shadow-2xl transition-all duration-300 backdrop-blur-sm border border-gray-700/50 ${
-                                    showLeftArrow
-                                      ? 'opacity-100 translate-x-0 pointer-events-auto'
+                                    showLeftArrow 
+                                      ? 'opacity-100 translate-x-0 pointer-events-auto' 
                                       : 'opacity-0 -translate-x-4 pointer-events-none'
                                   }`}
-                                  style={{
-                                    transform: showLeftArrow
-                                      ? 'translateY(-50%) translateX(0)'
+                                  style={{ 
+                                    transform: showLeftArrow 
+                                      ? 'translateY(-50%) translateX(0)' 
                                       : 'translateY(-50%) translateX(-16px)',
                                     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
                                   }}
@@ -344,11 +332,11 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                 </button>
 
                                 {/* Scrollable Container with enhanced styling and drag functionality */}
-                                <div
+                                <div 
                                   id="popular-characters-scroll"
                                   className="flex space-x-4 overflow-x-auto scrollbar-hide pl-0 pr-12 py-2"
-                                  style={{
-                                    scrollbarWidth: 'none',
+                                  style={{ 
+                                    scrollbarWidth: 'none', 
                                     msOverflowStyle: 'none',
                                     scrollBehavior: isDragging ? 'auto' : 'smooth',
                                     cursor: 'grab'
@@ -374,8 +362,8 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                     { id: 'lawliet', name: 'L (Lawliet)', description: 'Death Note', tier: 'premium' },
                                   ].map((char) => (
                                     <div key={char.id} className="flex-shrink-0 w-52 transform transition-transform duration-200 hover:scale-[1.02]">
-                                      <CharacterCard
-                                        character={char}
+                                      <CharacterCard 
+                                        character={char} 
                                         onClick={() => onSelectCharacter(char.id)}
                                       />
                                     </div>
@@ -386,13 +374,13 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                 <button
                                   onClick={() => scrollContainer('right')}
                                   className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-black/90 hover:bg-black text-white p-3 rounded-full shadow-2xl transition-all duration-300 backdrop-blur-sm border border-gray-700/50 ${
-                                    showRightArrow
-                                      ? 'opacity-100 translate-x-0 pointer-events-auto'
+                                    showRightArrow 
+                                      ? 'opacity-100 translate-x-0 pointer-events-auto' 
                                       : 'opacity-0 translate-x-4 pointer-events-none'
                                   }`}
-                                  style={{
-                                    transform: showRightArrow
-                                      ? 'translateY(-50%) translateX(0)'
+                                  style={{ 
+                                    transform: showRightArrow 
+                                      ? 'translateY(-50%) translateX(0)' 
                                       : 'translateY(-50%) translateX(16px)',
                                     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
                                   }}
@@ -451,7 +439,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                           ]);
                           const [searchQuery, setSearchQuery] = useState('');
 
-                          const filteredCharacters = characters.filter(char =>
+                          const filteredCharacters = characters.filter(char => 
                             char.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             char.description.toLowerCase().includes(searchQuery.toLowerCase())
                           );
@@ -480,10 +468,10 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                 </div>
 
                                 {/* Popular Characters - Only show when not searching */}
-                                <PopularCharactersSection
-                                  searchQuery={searchQuery}
+                                <PopularCharactersSection 
+                                  searchQuery={searchQuery} 
                                   setSearchQuery={setSearchQuery}
-                                  onSelectCharacter={onSelectCharacter}
+                                  onSelectCharacter={onSelectCharacter} 
                                   filteredCharacters={filteredCharacters}
                                 />
 
@@ -496,9 +484,9 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                   )}
                                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                                     {filteredCharacters.map((char) => (
-                                      <CharacterCard
-                                        key={char.id}
-                                        character={char}
+                                      <CharacterCard 
+                                        key={char.id} 
+                                        character={char} 
                                         onClick={() => onSelectCharacter(char.id)}
                                       />
                                     ))}
@@ -542,7 +530,6 @@ function Chat() {
                           const searchParams = useSearchParams();
                           const character = searchParams?.get('character') || null;
                           const [view, setView] = useState('discover'); // Default view is discover
-                          const isMobile = useMediaQuery('(max-width: 768px)'); // Detect mobile viewport
 
                           const [input, setInput] = useState('');
                           const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -791,13 +778,13 @@ function Chat() {
                             try {
                               const token = await user.getIdToken();
                               // Only force refresh when explicitly needed, otherwise use smart caching
-                              const url = forceRefresh
+                              const url = forceRefresh 
                                 ? `/api/subscription/status?t=${Date.now()}&force=true`
                                 : `/api/subscription/status`;
 
                               const headers: Record<string, string> = {
                                 'Authorization': `Bearer ${token}`,
-                                'Content-Type': 'application/json',
+                                'Content-Type': 'application/json'
                               };
 
                               // Only add no-cache headers when forcing refresh
@@ -822,7 +809,7 @@ function Chat() {
                             }
                           };
 
-                          // Fetch user data
+                          // Fetch user data 
                           useEffect(() => {
                             const fetchUserData = async () => {
                               if (!user) return;
@@ -1175,13 +1162,13 @@ function Chat() {
                                           });
 
                                           // Add the initial greeting message if not present
-                                          const hasGreeting = structuredMessages.some((msg: Message) =>
-                                              msg.role === 'assistant' &&
+                                          const hasGreeting = structuredMessages.some((msg: Message) => 
+                                              msg.role === 'assistant' && 
                                               msg.content === getInitialMessage(character)
                                           );
 
-                                          const messagesToSet = hasGreeting
-                                              ? structuredMessages
+                                          const messagesToSet = hasGreeting 
+                                              ? structuredMessages 
                                               : [{ role: 'assistant', content: getInitialMessage(character) }, ...structuredMessages];
 
                                           console.log('💬 Setting structured messages:', messagesToSet.length, 'messages');
@@ -1450,7 +1437,7 @@ function Chat() {
                               try {
                                 // Validate that we're only saving messages for the current character
                                 const expectedInitial = getInitialMessage(character);
-                                const hasValidInitial = messages.some(msg =>
+                                const hasValidInitial = messages.some(msg => 
                                   msg.role === 'assistant' && msg.content === expectedInitial
                                 );
 
@@ -1631,9 +1618,9 @@ function Chat() {
                               setIsGeneratingVoice(false);
 
                               // Add a cancelled message to show the user what happened
-                              const cancelledMessage: Message = {
-                                role: 'assistant',
-                                content: '✋ Response cancelled by user.'
+                              const cancelledMessage: Message = { 
+                                role: 'assistant', 
+                                content: '✋ Response cancelled by user.' 
                               };
                               setMessages(prev => [...prev, cancelledMessage]);
 
@@ -2000,26 +1987,26 @@ function Chat() {
 
                                   // Handle specific error status codes
                                   if (response.status === 429) {
-                                    errorMessage = {
-                                      role: 'assistant',
-                                      content: errorData.error || "I'm experiencing high demand right now. Please try again in a few moments! 🙏"
+                                    errorMessage = { 
+                                      role: 'assistant', 
+                                      content: errorData.error || "I'm experiencing high demand right now. Please try again in a few moments! 🙏" 
                                     };
                                   } else if (response.status === 503) {
-                                    errorMessage = {
-                                      role: 'assistant',
-                                      content: errorData.error || "I'm temporarily unavailable due to high usage. Please try again later! ⏰"
+                                    errorMessage = { 
+                                      role: 'assistant', 
+                                      content: errorData.error || "I'm temporarily unavailable due to high usage. Please try again later! ⏰" 
                                     };
                                   } else {
-                                    errorMessage = {
-                                      role: 'assistant',
-                                      content: errorData.error || 'Sorry, I couldn\'t generate a response right now. Please try again! 🔄'
+                                    errorMessage = { 
+                                      role: 'assistant', 
+                                      content: errorData.error || 'Sorry, I couldn\'t generate a response right now. Please try again! 🔄' 
                                     };
                                   }
                                 } catch (parseError) {
                                   // Fallback if we can't parse the error response
-                                  errorMessage = {
-                                    role: 'assistant',
-                                    content: 'Sorry, I encountered an error processing your request. Please try again! 💬'
+                                  errorMessage = { 
+                                    role: 'assistant', 
+                                    content: 'Sorry, I encountered an error processing your request. Please try again! 💬' 
                                   };
                                 }
                                 setMessages(prev => [...prev, errorMessage]);
@@ -2030,9 +2017,9 @@ function Chat() {
                                 console.log('Request was cancelled by user');
                               } else {
                                 console.error('Error sending message:', error);
-                                const errorMessage: Message = {
-                                  role: 'assistant',
-                                  content: 'Sorry, I couldn\'t connect to generate a response. Please check your connection and try again! 🌐'
+                                const errorMessage: Message = { 
+                                  role: 'assistant', 
+                                  content: 'Sorry, I couldn\'t connect to generate a response. Please check your connection and try again! 🌐' 
                                 };
                                 setMessages(prev => [...prev, errorMessage]);
                               }
@@ -2416,14 +2403,14 @@ function Chat() {
 
                           // Upgrade Prompt Modal Component
                           const UpgradePromptModal = () => (
-                            <div
+                            <div 
                               className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-all duration-300 ease-out ${
                                 showUpgradePrompt ? 'opacity-100' : 'opacity-0 pointer-events-none'
                               }`}
                               onClick={() => setShowUpgradePrompt(false)}
                             >
                               <div className="flex items-center justify-center min-h-screen p-4">
-                                <div
+                                <div 
                                   className={`bg-gradient-to-br from-gray-950/95 via-black/95 to-gray-900/95 border border-gray-800/50 rounded-3xl shadow-2xl w-full max-w-md transition-all duration-300 ease-out backdrop-blur-md ${
                                     showUpgradePrompt ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                                   }`}
@@ -2504,14 +2491,14 @@ function Chat() {
 
                           // Subscription Celebration Modal Component - Minimalist style
                           const SubscriptionCelebrationModal = () => (
-                            <div
+                            <div 
                               className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-all duration-300 ease-out ${
                                 showSubscriptionCelebrationModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
                               }`}
                               onClick={() => setShowSubscriptionCelebrationModal(false)}
                             >
                               <div className="flex items-center justify-center min-h-screen p-4">
-                                <div
+                                <div 
                                   className={`bg-gradient-to-br from-gray-950/95 via-black/95 to-gray-900/95 border border-gray-800/50 rounded-3xl shadow-2xl w-full max-w-md transition-all duration-300 ease-out backdrop-blur-md ${
                                     showSubscriptionCelebrationModal ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                                   }`}
@@ -2601,14 +2588,14 @@ function Chat() {
 
                           // First Response Voice Modal Component
                           const FirstResponseVoiceModal = () => (
-                            <div
+                            <div 
                               className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-all duration-300 ease-out ${
                                 showFirstResponseVoiceModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
                               }`}
                               onClick={() => setShowFirstResponseVoiceModal(false)}
                             >
                               <div className="flex items-center justify-center min-h-screen p-4">
-                                <div
+                                <div 
                                   className={`bg-gradient-to-br from-gray-950/95 via-black/95 to-gray-900/95 border border-gray-800/50 rounded-3xl shadow-2xl w-full max-w-md transition-all duration-300 ease-out backdrop-blur-md ${
                                     showFirstResponseVoiceModal ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                                   }`}
@@ -2677,7 +2664,7 @@ function Chat() {
                                         setShowFirstResponseVoiceModal(false);
                                         router.push('/subscription');
                                       }}
-                                      className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white py-3 px-5 rounded-xl transition-all font-medium text-base shadow-lg hover:shadow-cyan-500/20"
+                                      className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white py-3 px-5 rounded-xl transition-all font-medium text-base shadow-lg hover:shadow-cyan-500/20 mb-4"
                                     >
                                       Upgrade to Hear Their Voice
                                     </button>
@@ -2696,14 +2683,14 @@ function Chat() {
 
                           // Quick Purchase Modal Component - Integrated into chat flow
                           const QuickPurchaseModal = () => (
-                            <div
+                            <div 
                               className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-all duration-300 ease-out ${
                                 showCreditModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
                               }`}
                               onClick={() => setShowCreditModal(false)}
                             >
                               <div className="flex items-center justify-center min-h-screen p-4">
-                                <div
+                                <div 
                                   className={`bg-gray-900/95 via-gray-800/95 to-gray-900/95 border border-gray-700/50 rounded-2xl shadow-2xl w-full max-w-5xl transition-all duration-300 ease-out backdrop-blur-md ${
                                     showCreditModal ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                                   }`}
@@ -2730,7 +2717,7 @@ function Chat() {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
                                       {/* Free Plan */}
-                                      <div
+                                      <div 
                                         onClick={() => router.push('/subscription')}
                                         className="bg-gray-800/40 border border-gray-700/50 rounded-2xl p-6 cursor-pointer hover:bg-gray-800/60 transition-all duration-300 hover:scale-105 flex flex-col h-full"
                                       >
@@ -2777,7 +2764,7 @@ function Chat() {
                                       </div>
 
                                       {/* Premium Plan - Most Popular */}
-                                      <div
+                                      <div 
                                         onClick={() => router.push('/subscription')}
                                         className="bg-gray-800/40 border-2 border-purple-500/50 rounded-2xl p-6 cursor-pointer hover:bg-gray-800/60 transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/20 flex flex-col h-full relative"
                                       >
@@ -2838,7 +2825,7 @@ function Chat() {
                                       </div>
 
                                       {/* Ultimate Plan */}
-                                      <div
+                                      <div 
                                         onClick={() => router.push('/subscription')}
                                         className="bg-gray-800/40 border border-gray-700/50 rounded-2xl p-6 cursor-pointer hover:bg-gray-800/60 transition-all duration-300 hover:scale-105 flex flex-col h-full"
                                       >
@@ -2917,14 +2904,14 @@ function Chat() {
 
                           // Settings Modal Component
                           const SettingsModal = () => (
-                            <div
+                            <div 
                               className={`fixed inset-0 z-50 bg-black/70 transition-all duration-300 ease-out ${
                                 showSettingsModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
                               }`}
                               onClick={() => setShowSettingsModal(false)}
                             >
                               <div className="flex items-center justify-center min-h-screen p-8">
-                                <div
+                                <div 
                                   className={`bg-black/90 border border-gray-700/30 rounded-3xl shadow-2xl w-full max-w-2xl h-[500px] transition-all duration-300 ease-out relative ${
                                     showSettingsModal ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                                   }`}
@@ -2978,11 +2965,11 @@ function Chat() {
                                           <div className="flex items-center space-x-4">
                                             <div className="relative">
                                               {user?.photoURL ? (
-                                                <Image
-                                                  src={user.photoURL}
-                                                  alt="Profile"
-                                                  width={64}
-                                                  height={64}
+                                                <Image 
+                                                  src={user.photoURL} 
+                                                  alt="Profile" 
+                                                  width={64} 
+                                                  height={64} 
                                                   className="rounded-full object-cover"
                                                 />
                                               ) : (
@@ -3017,13 +3004,13 @@ function Chat() {
                                             {showAccountManagement && (
                                               <>
                                                 {/* Click outside overlay with higher z-index */}
-                                                <div
+                                                <div 
                                                   className="fixed inset-0 z-[60] bg-black/20"
                                                   onClick={() => setShowAccountManagement(false)}
                                                 />
                                                 <div className="absolute right-0 top-full mt-2 w-48 bg-gray-900/98 border border-gray-700/50 rounded-lg shadow-2xl z-[70] backdrop-blur-md">
                                                   <div className="py-2">
-                                                    <button
+                                                    <button 
                                                       onClick={async () => {
                                                         setShowAccountManagement(false);
                                                         setShowSettingsModal(false);
@@ -3088,7 +3075,7 @@ function Chat() {
                                                     >
                                                       Change Password
                                                     </button>
-                                                    <button
+                                                    <button 
                                                       onClick={async () => {
                                                         setShowAccountManagement(false);
                                                         setShowSettingsModal(false);
@@ -3098,7 +3085,7 @@ function Chat() {
                                                           `Privacy Settings Options:
 
                         1. Data Collection: Your conversations are stored to improve the service
-                        2. Analytics: We collect usage data to enhance user experience
+                        2. Analytics: We collect usage data to enhance user experience  
                         3. Third-party Services: We use Firebase and Gemini AI for functionality
 
                         Would you like to delete all your conversation history?`,
@@ -3120,7 +3107,7 @@ function Chat() {
                                                                 // Clear local data
                                                                 const keys = Object.keys(localStorage);
                                                                 keys.forEach(key => {
-                                                                  if (key.startsWith(`chat_session_${user.uid}_`) ||
+                                                                  if (key.startsWith(`chat_session_${user.uid}_`) || 
                                                                       key.startsWith(`recentConversations_${user.uid}`)) {
                                                                     localStorage.removeItem(key);
                                                                   }
@@ -3193,7 +3180,7 @@ function Chat() {
                                                       Privacy Settings
                                                     </button>
                                                     <div className="border-t border-gray-700/50 my-1"></div>
-                                                    <button
+                                                    <button 
                                                       onClick={async () => {
                                                         setShowAccountManagement(false);
                                                         setShowSettingsModal(false);
@@ -3283,8 +3270,8 @@ function Chat() {
                                               <div className="flex items-center space-x-3 mb-2">
                                                 <div className="text-white text-sm font-medium">Current Plan</div>
                                                 <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                                  currentUserPlan === 'premium'
-                                                    ? 'bg-purple-900/30 text-purple-400'
+                                                  currentUserPlan === 'premium' 
+                                                    ? 'bg-purple-900/30 text-purple-400' 
                                                     : currentUserPlan === 'ultimate'
                                                     ? 'bg-amber-900/30 text-amber-400'
                                                     : 'bg-gray-900/30 text-gray-400'
@@ -3311,7 +3298,7 @@ function Chat() {
 
                                               {/* Billing Panel Backdrop */}
                                               {showBillingDropdown && (
-                                                <div
+                                                <div 
                                                   className="fixed inset-0 z-40"
                                                   onClick={() => setShowBillingDropdown(false)}
                                                 />
@@ -3321,7 +3308,7 @@ function Chat() {
                                               <div className={`absolute left-full w-80 bg-black/95 border border-gray-700/40 rounded-2xl shadow-2xl transition-all duration-500 ease-in-out ${
                                                 showBillingDropdown ? 'translate-x-0 opacity-100 z-50' : 'translate-x-full opacity-0 pointer-events-none z-10'
                                               }`}
-                                              style={{
+                                              style={{ 
                                                 height: '500px',
                                                 top: '-304px',
                                                 marginLeft: '55px',
@@ -3345,7 +3332,7 @@ function Chat() {
                                                 {/* Content */}
                                                 <div className={`px-5 py-4 h-full flex flex-col transition-all duration-300 ease-in-out ${
                                                   showBillingDropdown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-                                                }`} style={{
+                                                }`} style={{ 
                                                   height: 'calc(100% - 72px)',
                                                   transitionDelay: showBillingDropdown ? '100ms' : '0ms'
                                                 }}>
@@ -3355,8 +3342,8 @@ function Chat() {
                                                     <div className="flex items-center justify-between mb-3">
                                                       <h4 className="font-medium text-white text-sm">Current Plan</h4>
                                                       <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                                        currentUserPlan === 'premium'
-                                                          ? 'bg-purple-900/30 text-purple-400'
+                                                        currentUserPlan === 'premium' 
+                                                          ? 'bg-purple-900/30 text-purple-400' 
                                                           : currentUserPlan === 'ultimate'
                                                           ? 'bg-amber-900/30 text-amber-400'
                                                           : 'bg-gray-900/30 text-gray-400'
@@ -3370,14 +3357,14 @@ function Chat() {
                                                       {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && billingData?.subscription && (
                                                         <>
                                                           <p>Status: <span className={`${
-                                                            billingData.subscription.cancelledAt || billingData.subscription.status === 'cancelled'
-                                                              ? 'text-yellow-400'
-                                                              : billingData.subscription.status === 'active'
-                                                              ? 'text-green-400'
+                                                            billingData.subscription.cancelledAt || billingData.subscription.status === 'cancelled' 
+                                                              ? 'text-yellow-400' 
+                                                              : billingData.subscription.status === 'active' 
+                                                              ? 'text-green-400' 
                                                               : 'text-red-400'
                                                           }`}>
                                                             {billingData.subscription.cancelledAt || billingData.subscription.status === 'cancelled'
-                                                              ? 'Cancelled (Active until end date)'
+                                                              ? 'Cancelled (Active until end date)' 
                                                               : billingData.subscription.status?.charAt(0).toUpperCase() + billingData.subscription.status?.slice(1)}
                                                           </span></p>
 
@@ -3386,7 +3373,7 @@ function Chat() {
                                                             // For cancelled subscriptions, show access until date
                                                             if (billingData.subscription.status === 'cancelled' || billingData.subscription.cancelledAt) {
                                                               // Try to get the access date from various sources
-                                                              const accessDate = billingData.subscription.nextBillingDate ||
+                                                              const accessDate = billingData.subscription.nextBillingDate || 
                                                                                billingData.subscription.cancelledAt ||
                                                                                billingData.subscription.lastChargedAt;
 
@@ -3500,7 +3487,7 @@ function Chat() {
                                                     )}
 
                                                     {/* Show reactivate button for cancelled subscriptions */}
-                                                    {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') &&
+                                                    {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && 
                                                      billingData?.subscription && (billingData.subscription.cancelledAt || billingData.subscription.status === 'cancelled') && (
                                                       <button
                                                         onClick={() => {
@@ -3516,9 +3503,9 @@ function Chat() {
 
                                                     <div className="space-y-2">
                                                       {/* Only show payment management for active subscriptions */}
-                                                      {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') &&
-                                                       billingData?.subscription &&
-                                                       billingData.subscription.status === 'active' &&
+                                                      {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && 
+                                                       billingData?.subscription && 
+                                                       billingData.subscription.status === 'active' && 
                                                        !billingData.subscription.cancelledAt && (
                                                         <button
                                                           onClick={() => {
@@ -3532,7 +3519,7 @@ function Chat() {
                                                       )}
 
                                                       {/* Plan Change Options - only show for premium/ultimate users unless cancelled */}
-                                                      {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') &&
+                                                      {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && 
                                                        !(billingData?.subscription?.cancelledAt || billingData?.subscription?.status === 'cancelled') && (
                                                         <button
                                                           onClick={() => {
@@ -3560,9 +3547,9 @@ function Chat() {
                                                       )}
 
                                                       {/* Cancel Subscription - Only show for active, non-cancelled subscriptions */}
-                                                      {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') &&
-                                                       billingData?.subscription &&
-                                                       billingData.subscription.status === 'active' &&
+                                                      {(currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && 
+                                                       billingData?.subscription && 
+                                                       billingData.subscription.status === 'active' && 
                                                        !billingData.subscription.cancelledAt && (
                                                         <button
                                                           onClick={async () => {
@@ -3588,7 +3575,7 @@ function Chat() {
                                                                 console.log('📊 Cancel response:', result);
 
                                                                 if (response.ok && result.success) {
-                                                                  const accessDate = result.accessUntil !== 'immediately'
+                                                                  const accessDate = result.accessUntil !== 'immediately' 
                                                                     ? new Date(result.accessUntil).toLocaleDateString()
                                                                     : 'immediately';
 
@@ -3690,8 +3677,8 @@ function Chat() {
                                             <button
                                               onClick={() => setTheme('system')}
                                               className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                                                theme === 'system'
-                                                  ? 'bg-cyan-600 text-white'
+                                                theme === 'system' 
+                                                  ? 'bg-cyan-600 text-white' 
                                                   : 'bg-gray-800/50 text-gray-300 hover:bg-gray-700/50 hover:text-white'
                                               }`}
                                             >
@@ -3703,8 +3690,8 @@ function Chat() {
                                             <button
                                               onClick={() => setTheme('light')}
                                               className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                                                theme === 'light'
-                                                  ? 'bg-cyan-600 text-white'
+                                                theme === 'light' 
+                                                  ? 'bg-cyan-600 text-white' 
                                                   : 'bg-gray-800/50 text-gray-300 hover:bg-gray-700/50 hover:text-white'
                                               }`}
                                             >
@@ -3716,8 +3703,8 @@ function Chat() {
                                             <button
                                               onClick={() => setTheme('dark')}
                                               className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                                                theme === 'dark'
-                                                  ? 'bg-cyan-600 text-white'
+                                                theme === 'dark' 
+                                                  ? 'bg-cyan-600 text-white' 
                                                   : 'bg-gray-800/50 text-gray-300 hover:bg-gray-700/50 hover:text-white'
                                               }`}
                                             >
@@ -3738,18 +3725,18 @@ function Chat() {
                                             </div>
                                           </div>
                                           <div className="relative">
-                                            <input
-                                              type="checkbox"
-                                              checked={autoScrollEnabled}
+                                            <input 
+                                              type="checkbox" 
+                                              checked={autoScrollEnabled} 
                                               onChange={(e) => setAutoScrollEnabled(e.target.checked)}
-                                              className="sr-only"
-                                              id="auto-scroll"
+                                              className="sr-only" 
+                                              id="auto-scroll" 
                                             />
-                                            <label
-                                              htmlFor="auto-scroll"
+                                            <label 
+                                              htmlFor="auto-scroll" 
                                               className={`block w-10 h-6 rounded-full cursor-pointer relative transition-colors duration-200 ${
-                                                autoScrollEnabled
-                                                  ? 'bg-cyan-600 hover:bg-cyan-700'
+                                                autoScrollEnabled 
+                                                  ? 'bg-cyan-600 hover:bg-cyan-700' 
                                                   : 'bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600'
                                               }`}
                                             >
@@ -3771,18 +3758,18 @@ function Chat() {
                                               )}
                                             </div>
                                             <div className="text-gray-600 dark:text-gray-400 text-xs">
-                                              {currentUserPlan === 'free'
-                                                ? 'Get voice responses with Premium plan'
-                                                : isVoiceResponseEnabled
+                                              {currentUserPlan === 'free' 
+                                                ? 'Get voice responses with Premium plan' 
+                                                : isVoiceResponseEnabled 
                                                 ? 'Character voice responses enabled'
                                                 : 'Character voice responses disabled'
                                               }
                                             </div>
                                           </div>
                                           <div className="relative">
-                                            <input
-                                              type="checkbox"
-                                              checked={isVoiceResponseEnabled}
+                                            <input 
+                                              type="checkbox" 
+                                              checked={isVoiceResponseEnabled} 
                                               onChange={(e) => {
                                                 if (currentUserPlan === 'free') {
                                                   setShowSettingsModal(false);
@@ -3791,17 +3778,17 @@ function Chat() {
                                                   setIsVoiceResponseEnabled(e.target.checked);
                                                 }
                                               }}
-                                              className="sr-only"
-                                              id="voice-response"
+                                              className="sr-only" 
+                                              id="voice-response" 
                                               disabled={currentUserPlan === 'free'}
                                             />
-                                            <label
-                                              htmlFor="voice-response"
+                                            <label 
+                                              htmlFor="voice-response" 
                                               className={`block w-10 h-6 rounded-full cursor-pointer relative transition-colors duration-200 ${
-                                                currentUserPlan === 'free'
-                                                  ? 'bg-gray-600 cursor-not-allowed'
-                                                  : isVoiceResponseEnabled
-                                                  ? 'bg-cyan-600'
+                                                currentUserPlan === 'free' 
+                                                  ? 'bg-gray-600 cursor-not-allowed' 
+                                                  : isVoiceResponseEnabled 
+                                                  ? 'bg-cyan-600' 
                                                   : 'bg-gray-700'
                                               }`}
                                               onClick={() => {
@@ -3829,8 +3816,7 @@ function Chat() {
 
                           // Main component return
                           return (
-                            <MobileLayout>
-                              <div className={`flex h-full ${theme === 'light' ? 'light' : 'dark'}`} suppressHydrationWarning={true}>
+                            <div className={`flex h-screen bg-black text-white overflow-hidden ${theme === 'light' ? 'light' : 'dark'}`} suppressHydrationWarning={true}>
                               {/* Custom Modals */}
                               <ConfirmModal
                                 isOpen={showConfirmModal}
@@ -3874,14 +3860,14 @@ function Chat() {
                               <FirstResponseVoiceModal />
 
                               {/* Coming Soon Modal */}
-                              <div
+                              <div 
                                 className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-all duration-300 ease-out ${
                                   comingSoonModal ? 'opacity-100' : 'opacity-0 pointer-events-none'
                                 }`}
                                 onClick={() => setShowComingSoonModal(false)}
                               >
                                 <div className="flex items-center justify-center min-h-screen p-4">
-                                  <div
+                                  <div 
                                     className={`bg-gradient-to-br from-gray-950/95 via-black/95 to-gray-900/95 border border-gray-800/50 rounded-3xl shadow-2xl w-full max-w-md transition-all duration-300 ease-out backdrop-blur-md ${
                                       comingSoonModal ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                                     }`}
@@ -3932,8 +3918,8 @@ function Chat() {
                               {/* Left Sidebar - Minimalist */}
                               <div className="w-72 border-r border-gray-900/50 flex flex-col bg-black">
                                 <div className="p-4 border-b border-gray-900/50">
-                                  <h1
-                                    className="text-lg font-bold text-white cursor-pointer hover:opacity-80 transition-opacity tracking-wide"
+                                  <h1 
+                                    className="text-lg font-bold text-white cursor-pointer hover:opacity-80 transition-opacity tracking-wide" 
                                     style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
                                     onClick={() => router.push('/')}
                                   >
@@ -3951,11 +3937,11 @@ function Chat() {
                                       </span>
                                     </p>
                                     <div className="relative group">
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        className="h-5 w-5 text-gray-500 cursor-pointer"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
+                                      <svg 
+                                        xmlns="http://www.w3.org/2000/svg" 
+                                        className="h-5 w-5 text-gray-500 cursor-pointer" 
+                                        fill="none" 
+                                        viewBox="0 0 24 24" 
                                         stroke="currentColor"
                                       >
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -3970,16 +3956,16 @@ function Chat() {
                                 <div className="p-3 flex-1 flex flex-col min-h-0">
                                   {/* Menu Items */}
                                   <div className="space-y-1 mb-4 flex-shrink-0">
-                                    <div
+                                    <div 
                                       className={`flex items-center p-3 rounded-md transition-colors cursor-pointer ${view === 'discover' ? 'bg-cyan-950/30 text-cyan-400' : 'text-white hover:bg-gray-950/60'}`}
                                       onClick={() => navigateTo('discover')}
                                     >
-                                      <Image
+                                      <Image 
                                         src={theme === 'light' ? "/icons/discover-light.png" : "/icons/discover-dark.png"}
-                                        alt="Discover"
-                                        width={32}
-                                        height={32}
-                                        className="mr-2.5"
+                                        alt="Discover" 
+                                        width={32} 
+                                        height={32} 
+                                        className="mr-2.5" 
                                       />
                                       <span className="text-base font-medium">Discover</span>
                                     </div>
@@ -3993,9 +3979,9 @@ function Chat() {
                                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                       </div>
-                                      <input
-                                        type="text"
-                                        placeholder="Search"
+                                      <input 
+                                        type="text" 
+                                        placeholder="Search" 
                                         value={sidebarSearchQuery}
                                         onChange={(e) => setSidebarSearchQuery(e.target.value)}
                                         className="w-full bg-gray-950/50 text-white text-sm rounded-md pl-10 pr-9 py-2.5 border border-gray-800/30 focus:outline-none focus:border-cyan-500/50"
@@ -4020,8 +4006,8 @@ function Chat() {
                                   }}>
                                     {(() => {
                                       // Filter conversations based on search query
-                                      const filteredConversations = sidebarSearchQuery.trim()
-                                        ? recentConversations.filter(conv =>
+                                      const filteredConversations = sidebarSearchQuery.trim() 
+                                        ? recentConversations.filter(conv => 
                                             conv.name.toLowerCase().includes(sidebarSearchQuery.toLowerCase())
                                           )
                                         : recentConversations;
@@ -4064,7 +4050,7 @@ function Chat() {
                                         }
                                       });
 
-                                      const hasAnyConversations = grouped.today.length > 0 || grouped.yesterday.length > 0 ||
+                                      const hasAnyConversations = grouped.today.length > 0 || grouped.yesterday.length > 0 || 
                                         grouped.thisWeek.length > 0 || grouped.thisMonth.length > 0 || grouped.older.length > 0;
 
                                       if (!hasAnyConversations) {
@@ -4220,7 +4206,7 @@ function Chat() {
                                     </div>
 
                                     {/* Upgrade Plan Button */}
-                                    <button
+                                    <button 
                                       onClick={() => router.push('/subscription')}
                                       className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-md py-2.5 font-semibold text-sm hover:from-purple-700 hover:to-cyan-700 transition-colors mb-3 shadow-lg"
                                     >
@@ -4229,17 +4215,17 @@ function Chat() {
 
                                     {/* User Account - Dropdown Toggle */}
                                     <div className="relative">
-                                      <button
+                                      <button 
                                         onClick={() => setShowUserDropdown(!showUserDropdown)}
                                         className="flex items-center justify-between p-1.5 rounded-md cursor-pointer hover:bg-gray-950/60 transition-colors w-full"
                                       >
                                         <div className="flex items-center">
                                           {user?.photoURL ? (
-                                            <Image
-                                              src={user.photoURL}
-                                              alt="User"
-                                              width={24}
-                                              height={24}
+                                            <Image 
+                                              src={user.photoURL} 
+                                              alt="User" 
+                                              width={24} 
+                                              height={24} 
                                               className="rounded-full"
                                             />
                                           ) : (
@@ -4261,7 +4247,7 @@ function Chat() {
                                         <>
                                           <div className="absolute bottom-full left-0 mb-1.5 w-full bg-gray-900/95 rounded-md shadow-xl overflow-hidden z-50 border border-gray-700/50 backdrop-blur-sm">
                                             <div className="py-1">
-                                              <button
+                                              <button 
                                                 onClick={() => {
                                                   setShowSettingsModal(true);
                                                   setShowUserDropdown(false);
@@ -4274,7 +4260,7 @@ function Chat() {
                                                 </svg>
                                                 Settings
                                               </button>
-                                              <button
+                                              <button 
                                                 onClick={handleSignOut}
                                                 className="flex items-center w-full text-left px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-gray-800/50 transition-colors"
                                               >
@@ -4286,7 +4272,7 @@ function Chat() {
                                             </div>
                                           </div>
                                           {/* Click outside overlay */}
-                                          <div
+                                          <div 
                                             className="fixed inset-0 z-40"
                                             onClick={() => setShowUserDropdown(false)}
                                           />
@@ -4305,7 +4291,7 @@ function Chat() {
                                 <div className="flex-1 flex flex-col relative">
                                   {/* Character Header - border made invisible */}
                                   <div className="p-2 mt-3 flex justify-between items-center bg-black relative">
-                                    <button
+                                    <button 
                                       className="flex items-center text-gray-300 hover:text-white text-xs bg-gray-950/50 px-2 py-1 rounded-md transition-colors"
                                       onClick={() => navigateTo('discover')}
                                     >
@@ -4318,7 +4304,7 @@ function Chat() {
                                     {/* Centered Character Info */}
                                     <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 flex items-center">
                                       <div className="relative w-10 h-10">
-                                          <Image
+                                          <Image 
                                             src={getCharacterImage(character || 'gojo')}
                                             alt={getCharacterName(character || 'gojo')}
                                             fill
@@ -4339,9 +4325,9 @@ function Chat() {
                                           Voice Response
                                         </span>
                                         <div className="relative">
-                                          <input
-                                            type="checkbox"
-                                            checked={isVoiceResponseEnabled}
+                                          <input 
+                                            type="checkbox" 
+                                            checked={isVoiceResponseEnabled} 
                                             onChange={(e) => {
                                               e.preventDefault();
                                               e.stopPropagation();
@@ -4351,15 +4337,15 @@ function Chat() {
                                                 setIsVoiceResponseEnabled(e.target.checked);
                                               }
                                             }}
-                                            className="sr-only"
+                                            className="sr-only" 
                                             id="voice-response-header"
                                           />
-                                          <div
+                                          <div 
                                             className={`block w-8 h-5 rounded-full cursor-pointer relative transition-colors duration-200 ${
-                                              currentUserPlan === 'free'
-                                                ? 'bg-gray-600'
-                                                : isVoiceResponseEnabled
-                                                ? 'bg-cyan-600'
+                                              currentUserPlan === 'free' 
+                                                ? 'bg-gray-600' 
+                                                : isVoiceResponseEnabled 
+                                                ? 'bg-cyan-600' 
                                                 : 'bg-gray-700'
                                             }`}
                                             title={currentUserPlan === 'free' ? 'Voice responses require Premium plan' : isVoiceResponseEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
@@ -4385,33 +4371,13 @@ function Chat() {
                                         </div>
                                       </div>
 
-                                      {/* Voice Call Button */}
-                                      <button
-                                        onClick={() => setShowComingSoonModal(true)}
-                                        className="flex items-center px-3 py-1.5 bg-gray-700/50 text-gray-400 rounded-lg text-sm font-medium hover:bg-gray-700 transition-all relative group"
+                                      <button 
+                                        className="flex items-center text-gray-300 hover:text-white text-xs bg-gray-950/50 px-2 py-1 rounded-md transition-colors"
+                                        onClick={() => setShowChatSidebar(!showChatSidebar)}
                                       >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
                                         </svg>
-                                        Call
-                                        <span className="absolute -top-1 -right-1 bg-cyan-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">
-                                          Soon
-                                        </span>
-                                      </button>
-
-                                      {/* History Button */}
-                                      <button
-                                        onClick={() => {
-                                          setShowHistorySidebar(true);
-                                          // Load history when opening
-                                          fetchChatHistory();
-                                        }}
-                                        className="flex items-center px-3 py-1.5 bg-gray-700/50 text-gray-400 rounded-lg text-sm font-medium hover:bg-gray-700 transition-all"
-                                      >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        History
                                       </button>
                                     </div>
                                   </div>
@@ -4427,7 +4393,7 @@ function Chat() {
                                       <div className="p-3 border-b border-gray-700/20">
                                         <div className="flex items-center space-x-3">
                                           <div className="relative w-12 h-12">
-                                            <Image
+                                            <Image 
                                               src={getCharacterImage(character || 'gojo')}
                                               alt={getCharacterName(character || 'gojo')}
                                               fill
@@ -4445,7 +4411,7 @@ function Chat() {
                                       <div className="flex-1 p-3">
                                         <div className="space-y-2">
                                           {/* New Chat */}
-                                          <button
+                                          <button 
                                             onClick={() => {
                                               if (!user) return;
 
@@ -4495,7 +4461,7 @@ function Chat() {
                                           </button>
 
                                           {/* History */}
-                                          <button
+                                          <button 
                                             onClick={() => {
                                               setShowChatSidebar(false);
                                               setShowHistorySidebar(true);
@@ -4523,7 +4489,7 @@ function Chat() {
                                       <div className="p-4 mt-2 border-b border-gray-700/40 bg-gray-900/20">
                                         <div className="flex items-center justify-between">
                                           <div className="flex items-center">
-                                            <button
+                                            <button 
                                               onClick={() => {
                                                 setShowHistorySidebar(false);
                                                 setShowChatSidebar(true);
@@ -4598,20 +4564,20 @@ function Chat() {
                                                                 className="w-full text-left"
                                                                 disabled={loadingConversation !== null}
                                                             >
-                                                                  <div>
-                                                                        {conversation.lastMessage && (
-                                                                            <div className="bg-gray-800/30 border border-gray-700/20 rounded-lg p-3">
-                                                                                <div className="text-sm text-gray-200 leading-relaxed line-clamp-2">
-                                                                                    <span className="text-gray-300 font-medium">You:</span> {conversation.lastMessage.length > 80
-                                                                                        ? conversation.lastMessage.substring(0,                                                                                          80) + '...'
-                                                                                        : conversation.lastMessage}
-                                                                                </div>
-                                                                            </div>
-                                                                        )}
+                                                                <div>
+                                                                      {conversation.lastMessage && (
+                                                                          <div className="bg-gray-800/30 border border-gray-700/20 rounded-lg p-3">
+                                                                              <div className="text-sm text-gray-200 leading-relaxed line-clamp-2">
+                                                                                  <span className="text-gray-300 font-medium">You:</span> {conversation.lastMessage.length > 80 
+                                                                                      ? conversation.lastMessage.substring(0,                                                                                  80) + '...' 
+                                                                                      : conversation.lastMessage}
+                                                                              </div>
+                                                                          </div>
+                                                                      )}
                                                                         {conversation.response && (
                                                                             <div className="text-sm text-gray-200 leading-relaxed line-clamp-2 mt-2">
-                                                                                <span className="text-cyan-400 font-medium">{getCharacterName(character || 'gojo')}:</span> {conversation.response.length > 80
-                                                                                    ? conversation.response.substring(0, 80) + '...'
+                                                                                <span className="text-cyan-400 font-medium">{getCharacterName(character || 'gojo')}:</span> {conversation.response.length > 80 
+                                                                                    ? conversation.response.substring(0, 80) + '...' 
                                                                                     : conversation.response}
                                                                             </div>
                                                                         )}
@@ -4641,10 +4607,10 @@ function Chat() {
 
                                   {/* Overlay */}
                                   {(showChatSidebar || showHistorySidebar) && (
-                                    <div
+                                    <div 
                                       className={`absolute inset-0 z-30 ${
-                                        document.body.classList.contains('light')
-                                          ? 'bg-white/30'
+                                        document.body.classList.contains('light') 
+                                          ? 'bg-white/30' 
                                           : 'bg-black/50'
                                       }`}
                                       onClick={() => {
@@ -4662,8 +4628,8 @@ function Chat() {
                                   </div>
 
                                   {/* Chat Messages */}
-                                  <div
-                                    className="flex-1 overflow-y-auto p-4 space-y-4 bg-black auto-hide-scrollbar"
+                                  <div 
+                                    className="flex-1 overflow-y-auto p-4 space-y-4 bg-black auto-hide-scrollbar" 
                                     onScroll={(e) => {
                                       const target = e.currentTarget;
                                       if (!target.classList.contains('scrolling')) {
@@ -4689,7 +4655,7 @@ function Chat() {
                                           <div className={`flex items-start ${msg.role === 'user' ? 'max-w-[70%]' : ''}`}>
                                             {msg.role === 'assistant' && (
                                               <div className="relative w-8 h-8 mr-2">
-                                                <Image
+                                                <Image 
                                                   src={getCharacterImage(character || 'gojo')}
                                                   alt={getCharacterName(character || 'gojo')}
                                                   fill
@@ -4698,8 +4664,8 @@ function Chat() {
                                               </div>
                                             )}
                                             <div className={`rounded-lg px-2.5 py-2 ${
-                                              msg.role === 'user'
-                                                ? 'bg-cyan-500/20 text-white min-w-[40px]'
+                                              msg.role === 'user' 
+                                                ? 'bg-cyan-500/20 text-white min-w-[40px]' 
                                                 : 'bg-gray-300/10 max-w-[70%]'
                                             }`}>
                                               <div className={`${msg.role === 'user' ? 'text-white text-sm' : 'text-gray-200 text-sm'}`}>
@@ -4708,9 +4674,9 @@ function Chat() {
                                             </div>
 
                                             {/* Audio Playing Indicator - Only show for AI messages when audio is playing and user has premium/ultimate */}
-                                            {msg.role === 'assistant' &&
-                                             audioPlayingForMessage === index &&
-                                             (currentUserPlan === 'premium' || currentUserPlan === 'ultimate') &&
+                                            {msg.role === 'assistant' && 
+                                             audioPlayingForMessage === index && 
+                                             (currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && 
                                              isVoiceResponseEnabled && (
                                               <div className="ml-2 flex items-end pb-1">
                                                 <div className="w-6 h-6 bg-cyan-500/24 rounded-full flex items-center justify-center animate-pulse">
@@ -4727,7 +4693,7 @@ function Chat() {
                                         <div className="flex justify-start animate-fadeIn">
                                           <div className="flex items-start">
                                             <div className="relative w-8 h-8 mr-2">
-                                              <Image
+                                              <Image 
                                                 src={getCharacterImage(character || 'gojo')}
                                                 alt={getCharacterName(character || 'gojo')}
                                                 fill
@@ -4767,7 +4733,7 @@ function Chat() {
                                   <div className="p-3 bg-black border-t border-transparent">
                                     <div className="relative mb-2 px-6 md:px-10 lg:px-16 max-w-3xl mx-auto">
                                       <div className="flex items-center">
-                                        <div className={`flex-1 relative ${input.length > 50 ? 'rounded-xl' : 'rounded-full'} bg-black border border-gray-800/50 overflow-hidden w-full flex items-center transition-all duration-200`}>
+                                        <div className={`relative ${input.length > 50 ? 'rounded-xl' : 'rounded-full'} bg-black border border-gray-800/50 overflow-hidden w-full flex items-center transition-all duration-200`}>
                                           <div className="flex-grow relative w-full">
                                             <textarea
                                               ref={inputRef}
@@ -4792,19 +4758,9 @@ function Chat() {
                                                 });
                                               }}
                                               placeholder={placeholderText}
-                                              className={`w-full bg-transparent text-white py-3 text-sm focus:outline-none focus:border-cyan-500/50 resize-none transition-all ${
-                                                isMobile ? 'mobile-touch-target' : ''
-                                              }`}
-                                              rows={1}
-                                              style={{
-                                                paddingLeft: '16px',
-                                                paddingRight: '16px',
-                                                textIndent: '0',
-                                                whiteSpace: 'pre-wrap',
-                                                wordBreak: 'break-word',
-                                                overflowY: 'hidden'
-                                              }}
+                                              className="w-full bg-transparent text-white py-3 text-sm focus:outline-none min-h-[46px] max-h-[150px] resize-none scrollbar-custombox-border leading-relaxed break-words"
                                               id="chat-input-field"
+                                              rows={1}
                                               onKeyDown={(e) => {
                                                 if (e.key === 'Enter' && !e.shiftKey) {
                                                   e.preventDefault();
@@ -4813,6 +4769,14 @@ function Chat() {
                                                     handleSendMessage(e);
                                                   }
                                                 }
+                                              }}
+                                              style={{
+                                                paddingLeft: '16px', 
+                                                paddingRight: '16px',
+                                                textIndent: '0',
+                                                whiteSpace: 'pre-wrap',
+                                                wordBreak: 'break-word',
+                                                overflowY: 'hidden'
                                               }}
                                             />
                                           </div>
@@ -4827,8 +4791,8 @@ function Chat() {
                                                   : 'bg-cyan-600 hover:bg-cyan-700'
                                               }`}
                                               title={
-                                                isLoading || isGeneratingVoice
-                                                  ? 'Stop generation'
+                                                isLoading || isGeneratingVoice 
+                                                  ? 'Stop generation' 
                                                   : audioPlayingForMessage !== null
                                                   ? 'Wait for audio to finish'
                                                   : 'Send message'
@@ -4878,6 +4842,5 @@ function Chat() {
                                 </div>
                               )}
                             </div>
-                          </MobileLayout>
                           );
                         };

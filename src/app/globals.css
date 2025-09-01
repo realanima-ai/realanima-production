@@ -120,49 +120,11 @@
   width: var(--sidebar-width-right) !important;
 }
 
-/* Mobile-First Responsive System */
+/* Responsive adjustments */
 @media (max-width: 768px) {
   :root {
     --sidebar-width-left: 160px;
     --sidebar-width-right: 220px;
-  }
-  
-  /* Mobile Chat Layout */
-  .mobile-chat-container {
-    height: 100vh;
-    height: 100dvh; /* Dynamic viewport height for mobile */
-  }
-  
-  .mobile-input-container {
-    padding: 12px;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  }
-  
-  .mobile-header {
-    padding-top: calc(16px + env(safe-area-inset-top));
-  }
-  
-  /* Mobile Sidebar Overlay */
-  .mobile-sidebar-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(0, 0, 0, 0.5);
-  }
-  
-  .mobile-sidebar {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    width: 85vw;
-    max-width: 320px;
-    z-index: 51;
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
-  }
-  
-  .mobile-sidebar.open {
-    transform: translateX(0);
   }
 }
 
@@ -170,40 +132,6 @@
   :root {
     --sidebar-width-left: 140px;
     --sidebar-width-right: 180px;
-  }
-  
-  /* Small Mobile Adjustments */
-  .mobile-sidebar {
-    width: 90vw;
-  }
-  
-  /* Touch-friendly sizing */
-  .mobile-touch-target {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
-
-/* Mobile-specific utilities */
-@layer utilities {
-  .mobile-only {
-    @apply block md:hidden;
-  }
-  
-  .desktop-only {
-    @apply hidden md:block;
-  }
-  
-  .mobile-full-height {
-    height: 100vh;
-    height: 100dvh;
-  }
-  
-  .mobile-safe-padding {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
   }
 }
 
