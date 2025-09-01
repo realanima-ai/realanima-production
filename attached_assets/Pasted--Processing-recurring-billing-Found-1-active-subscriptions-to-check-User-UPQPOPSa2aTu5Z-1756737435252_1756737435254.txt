@@ -1,0 +1,72 @@
+🔄 Processing recurring billing...
+📊 Found 1 active subscriptions to check
+👤 User UPQPOPSa2aTu5ZmP354mqcL2aRj1:
+   📅 Firebase Next billing: 2025-10-01T10:00:00.000Z
+   🕐 Current time: 2025-09-01T14:36:07.836Z
+   🔄 Subscription ID: I-0MSX9CF45MVX
+🔄 Fetching fresh PayPal data for I-0MSX9CF45MVX...
+🔑 Getting PayPal access token...
+🔧 PayPal Mode: sandbox
+🌐 PayPal Base URL: https://api.sandbox.paypal.com
+✅ PayPal access token obtained
+✅ Subscription details retrieved: {
+  status: 'ACTIVE',
+  status_change_note: 'Approve activating subscription',
+  status_update_time: '2025-09-01T10:02:55Z',
+  id: 'I-0MSX9CF45MVX',
+  plan_id: 'P-04K746872Y2024933NCY5VTQ',
+  start_time: '2025-09-01T10:02:33Z',
+  quantity: '1',
+  shipping_amount: { currency_code: 'USD', value: '0.0' },
+  subscriber: {
+    email_address: 'sb-995ty34074309@personal.example.com',
+    payer_id: 'RXSB98CHPUBKJ',
+    name: { given_name: 'John', surname: 'Doe' },
+    tenant: 'PAYPAL',
+    shipping_address: { address: [Object] }
+  },
+  billing_info: {
+    outstanding_balance: { currency_code: 'USD', value: '0.0' },
+    cycle_executions: [ [Object] ],
+    last_payment: { amount: [Object], time: '2025-09-01T10:02:54Z' },
+    next_billing_time: '2025-10-01T10:00:00Z',
+    failed_payments_count: 0
+  },
+  create_time: '2025-09-01T10:02:54Z',
+  update_time: '2025-09-01T10:02:55Z',
+  plan_overridden: false,
+  links: [
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-0MSX9CF45MVX/cancel',
+      rel: 'cancel',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-0MSX9CF45MVX',
+      rel: 'edit',
+      method: 'PATCH'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-0MSX9CF45MVX',
+      rel: 'self',
+      method: 'GET'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-0MSX9CF45MVX/suspend',
+      rel: 'suspend',
+      method: 'POST'
+    },
+    {
+      href: 'https://api.sandbox.paypal.com/v1/billing/subscriptions/I-0MSX9CF45MVX/capture',
+      rel: 'capture',
+      method: 'POST'
+    }
+  ]
+}
+📅 PayPal Next billing: 2025-10-01T10:00:00Z
+   ⏰ PayPal Time diff: 2575432164ms
+   💰 Should bill: false
+🔄 Syncing billing date: 2025-10-01T10:00:00.000Z → 2025-10-01T10:00:00Z
+✅ Billing date synced for user UPQPOPSa2aTu5ZmP354mqcL2aRj1
+⚠️ Not time to bill yet for user UPQPOPSa2aTu5ZmP354mqcL2aRj1
+🎯 Billing processing complete. Processed: 0
