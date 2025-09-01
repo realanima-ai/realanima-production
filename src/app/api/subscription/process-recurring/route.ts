@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
               email: userData.email,
               action: 'credits_renewed',
               newCredits,
-              nextBilling: newNextBilling.toISOString()
+              nextBilling: paypalNextBilling
             });
 
             processed++;
