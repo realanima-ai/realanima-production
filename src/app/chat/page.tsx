@@ -3323,37 +3323,45 @@ function Chat() {
 
                                                               console.log('📅 [CHAT] Parsed PayPal date:', date);
 
-                                                              const formatDateWithTime = (originalDate: any): string => {
+                                                              const formatDateWithTime = (dateInput: any): string => {
   try {
-    let timestamp: number;
-    if (typeof originalDate === 'string') {
-      timestamp = Date.parse(originalDate);
-    } else if (typeof originalDate === 'number') {
-      timestamp = originalDate > 1e12 ? originalDate : originalDate * 1000;
-    } else if (originalDate?.seconds || originalDate?._seconds) {
-      const secs = originalDate.seconds || originalDate._seconds;
-      const nanos = originalDate.nanoseconds || originalDate._nanoseconds || 0;
-      timestamp = secs * 1000 + Math.floor(nanos / 1e6);
-    } else if (originalDate instanceof Date) {
-      timestamp = originalDate.getTime();
+    if (!dateInput) {
+      return 'No date available';
+    }
+
+    let date: Date;
+
+    // Handle PayPal's exact date formats without conversion
+    if (typeof dateInput === 'string') {
+      // PayPal returns ISO strings like "2025-10-01T10:00:00Z"
+      date = new Date(dateInput);
+    } else if (dateInput.seconds) {
+      // Firestore timestamp
+      date = new Date(dateInput.seconds * 1000);
+    } else if (dateInput._seconds) {
+      // Alternative Firestore format
+      date = new Date(dateInput._seconds * 1000);
+    } else if (dateInput instanceof Date) {
+      date = dateInput;
     } else {
-      throw new Error('Invalid date format');
+      console.error('Unknown date format from PayPal:', dateInput);
+      return 'Invalid date format';
     }
-    if (isNaN(timestamp)) {
-      throw new Error('Invalid timestamp');
+
+    if (isNaN(date.getTime())) {
+      console.error('Invalid date from PayPal:', dateInput);
+      return 'Invalid date';
     }
-    const date = new Date(timestamp);
-    return date.toLocaleString('en-US', {
+
+    // Simple, clean date display
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZoneName: 'short'
     });
   } catch (error) {
-    console.error('Date formatting error:', error, 'Input:', originalDate);
-    return 'Invalid date';
+    console.error('PayPal date formatting error:', error, 'Input:', dateInput);
+    return 'Error formatting date';
   }
 };
 
@@ -3371,119 +3379,17 @@ function Chat() {
                                                           })()}
 
                                                           {/* Last Charged - Show only for active subscriptions */}
-                                                          {!billingData.subscription.cancelledAt && billingData.subscription.status !== 'cancelled' && (() => {
-                                                            try {
-                                                              if (!billingData.subscription.lastChargedAt) {
-                                                                return <p>Last charged: Not yet billed</p>;
-                                                              }
+                                                          {!billingData.subscription.cancelledAt && billingData.subscription.status !== 'cancelled' && billingData.subscription.lastChargedAt && (
+                                                            <p>Last charged: {formatPayPalDate(billingData.subscription.lastChargedAt)}</p>
+                                                          )}
 
-                                                              // ALWAYS use PayPal's exact date - no calculations!
-                                                              const paypalDate = billingData.subscription.lastChargedAt;
-                                                              console.log('🔍 [CHAT] Raw PayPal last charged date:', paypalDate);
-
-                                                              let date;
-                                                              if (paypalDate?.seconds) {
-                                                                date = new Date(paypalDate.seconds * 1000);
-                                                              } else if (paypalDate?._seconds) {
-                                                                date = new Date(paypalDate._seconds * 1000);
-                                                              } else if (typeof paypalDate === 'string') {
-                                                                date = new Date(paypalDate);
-                                                              } else if (typeof paypalDate === 'number') {
-                                                                date = new Date(paypalDate > 1e12 ? paypalDate : paypalDate * 1000);
-                                                              } else {
-                                                                date = new Date(paypalDate);
-                                                              }
-
-                                                              if (!date || isNaN(date.getTime())) {
-                                                                console.error('❌ [CHAT] Invalid PayPal last charged date:', paypalDate);
-                                                                return <p>Last charged: Invalid date</p>;
-                                                              }
-
-                                                              console.log('📅 [CHAT] Parsed PayPal last charged date:', date);
-
-                                                              const formatDateWithTime = (originalDate: any): string => {
-  try {
-    let timestamp: number;
-    if (typeof originalDate === 'string') {
-      timestamp = Date.parse(originalDate);
-    } else if (typeof originalDate === 'number') {
-      timestamp = originalDate > 1e12 ? originalDate : originalDate * 1000;
-    } else if (originalDate?.seconds || originalDate?._seconds) {
-      const secs = originalDate.seconds || originalDate._seconds;
-      const nanos = originalDate.nanoseconds || originalDate._nanoseconds || 0;
-      timestamp = secs * 1000 + Math.floor(nanos / 1e6);
-    } else if (originalDate instanceof Date) {
-      timestamp = originalDate.getTime();
-    } else {
-      throw new Error('Invalid date format');
-    }
-    if (isNaN(timestamp)) {
-      throw new Error('Invalid timestamp');
-    }
-    const date = new Date(timestamp);
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZoneName: 'short'
-    });
-  } catch (error) {
-    console.error('Date formatting error:', error, 'Input:', originalDate);
-    return 'Invalid date';
-  }
-};;
-
-                                                              return (
-                                                                <p>Last charged: {formatDateWithTime(paypalDate)}</p>
-                                                              );
-                                                            } catch (error) {
-                                                              console.error('❌ [CHAT] Error formatting last charged date:', error);
-                                                              return <p>Last charged: Error loading date</p>;
-                                                            }
-                                                          })()}
+                                                          {!billingData.subscription.lastChargedAt && !billingData.subscription.cancelledAt && billingData.subscription.status !== 'cancelled' && (
+                                                            <p>Last charged: Not yet billed</p>
+                                                          )}
 
                                                           {(billingData.subscription.cancelledAt || billingData.subscription.status === 'cancelled') && (
                                                             <>
-                                                              <p>Cancelled on: {(() => {
-                                                                try {
-                                                                  let date;
-
-                                                                  if (billingData.subscription.cancelledAt) {
-                                                                    if (typeof billingData.subscription.cancelledAt === 'string') {
-                                                                      date = new Date(billingData.subscription.cancelledAt);
-                                                                    } else if (billingData.subscription.cancelledAt?.seconds) {
-                                                                      // Firestore timestamp
-                                                                      date = new Date(billingData.subscription.cancelledAt.seconds * 1000);
-                                                                    } else {
-                                                                      date = new Date(billingData.subscription.cancelledAt);
-                                                                    }
-                                                                  } else {
-                                                                    return 'Unknown';
-                                                                  }
-
-                                                                  if (isNaN(date.getTime())) return 'Unknown';
-
-                                                                  // Format with time using the same function as BillingSection
-                                                                  const formatDateWithTime = (dateString: string | Date) => {
-                                                                    const date = new Date(dateString);
-                                                                    return date.toLocaleString('en-US', {
-                                                                      year: 'numeric',
-                                                                      month: 'long',
-                                                                      day: 'numeric',
-                                                                      hour: 'numeric',
-                                                                      minute: '2-digit',
-                                                                      timeZoneName: 'short'
-                                                                    });
-                                                                  };
-
-                                                                  return formatDateWithTime(date);
-                                                                } catch (error) {
-                                                                  console.error('Error formatting cancelled date:', error);
-                                                                  return 'Unknown';
-                                                                }
-                                                              })()}</p>
+                                                              <p>Cancelled on: {formatPayPalDate(billingData.subscription.cancelledAt)}</p>
                                                               <p className="text-yellow-400 text-xs">Your subscription will end on the access date above.</p>
                                                             </>
                                                           )}

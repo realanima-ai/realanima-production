@@ -146,44 +146,6 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
     });
   };
 
-  // Remove formatDateWithTime since we no longer need time display
-  const formatDateWithTime = (dateInput: any): string => {
-    try {
-      let timestamp: number;
-
-      if (typeof dateInput === 'string') {
-        timestamp = Date.parse(dateInput);
-      } else if (typeof dateInput === 'number') {
-        timestamp = dateInput > 1e12 ? dateInput : dateInput * 1000;
-      } else if (dateInput?.seconds || dateInput?._seconds) {
-        const secs = dateInput.seconds || dateInput._seconds;
-        const nanos = dateInput.nanoseconds || dateInput._nanoseconds || 0;
-        timestamp = secs * 1000 + Math.floor(nanos / 1e6);
-      } else if (dateInput instanceof Date) {
-        timestamp = dateInput.getTime();
-      } else {
-        throw new Error('Invalid date format');
-      }
-
-      if (isNaN(timestamp)) {
-        throw new Error('Invalid timestamp');
-      }
-
-      const date = new Date(timestamp);
-      return date.toLocaleString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        timeZoneName: 'short'
-      });
-    } catch (error) {
-      console.error('Date formatting error:', error, 'Input:', dateInput);
-      return 'Invalid date';
-    }
-  };
-
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">

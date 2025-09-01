@@ -1,4 +1,3 @@
-
 import { adminDb } from '@/lib/firebase/admin';
 
 export interface NormalizedSubscription {
@@ -20,21 +19,30 @@ export class SubscriptionDataNormalizer {
   /**
    * Converts PayPal API response to our normalized format
    */
-  static normalizePayPalData(paypalData: any, existingSubscription: any): NormalizedSubscription {
-    return {
-      subscriptionId: existingSubscription.subscriptionId || existingSubscription.id,
-      id: existingSubscription.subscriptionId || existingSubscription.id,
-      planId: existingSubscription.planId,
-      paypalPlanId: existingSubscription.paypalPlanId,
+  static normalizePayPalData(paypalData: any, existingSubscription?: any): NormalizedSubscription {
+    console.log('🔄 Normalizing PayPal data (preserving exact dates):', paypalData);
+
+    const billing = paypalData.billing_info || {};
+
+    // Pass PayPal dates exactly as received - NO CONVERSIONS
+    const normalizedData = {
+      subscriptionId: paypalData.id,
       status: paypalData.status?.toLowerCase() || 'unknown',
-      nextBillingDate: paypalData.billing_info?.next_billing_time || null,
-      lastChargedAt: paypalData.billing_info?.last_payment?.time || null,
-      createdAt: existingSubscription.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      dataSource: 'paypal_sync',
-      lastPayPalSync: new Date().toISOString(),
-      isNativePayPal: existingSubscription.isNativePayPal || false
+      planId: paypalData.plan_id || 'unknown',
+      nextBillingDate: billing.next_billing_time || null, // Keep PayPal's exact format
+      lastChargedAt: billing.last_payment?.time || null,   // Keep PayPal's exact format
+      cancelledAt: existingSubscription?.cancelledAt || null,
+      cancelReason: existingSubscription?.cancelReason || null,
+      dataSource: 'paypal',
+      lastSynced: new Date().toISOString()
     };
+
+    console.log('📅 Normalized dates (raw from PayPal):', {
+      nextBillingDate: normalizedData.nextBillingDate,
+      lastChargedAt: normalizedData.lastChargedAt
+    });
+
+    return normalizedData;
   }
 
   /**
