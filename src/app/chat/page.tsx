@@ -13,7 +13,7 @@ import { useSearchParams } from 'next/navigation';
                         import ChatSupportBubble from '@/components/ChatSupportBubble';
 import Link from 'next/link';
 import { useMediaQuery } from 'usehooks-ts'; // Import useMediaQuery hook
-import { MobileLayout } from '@/components/ui/MobileLayout'; // Import MobileLayout
+import { MobileLayout } from '@/components/MobileLayout'; // Import MobileLayout
 import clsx from 'clsx'; // Import clsx for conditional class names
 
 // Assume you have a CSS module for classes like 'input', 'mobile-touch-target', etc.
