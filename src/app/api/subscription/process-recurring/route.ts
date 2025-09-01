@@ -111,6 +111,9 @@ export async function POST(request: NextRequest) {
             processed++;
             console.log(`✅ Renewed credits for user ${userId}: ${newCredits} credits`);
           } else {
+            console.log(`⚠️ Not time to bill yet for user ${userId}`);
+          }
+        } else {
           console.log(`⚠️ PayPal subscription ${subscription.id} is not active`);
         }
       } catch (error) {
