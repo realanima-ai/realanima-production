@@ -51,9 +51,13 @@ export async function POST(request: NextRequest) {
           const paypalDetails = await paypalService.getSubscriptionDetails(subscription.id);
 
           if (paypalDetails && paypalDetails.status === 'ACTIVE') {
-            // Calculate next billing date (daily)
-            const newNextBilling = new Date(now);
-            newNextBilling.setDate(newNextBilling.getDate() + 1);
+            // Use PayPal's actual next billing time - NO CUSTOM CALCULATION!
+            const paypalNextBilling = paypalDetails.billing_info?.next_billing_time;
+            
+            if (!paypalNextBilling) {
+              console.error(`❌ No PayPal next_billing_time for subscription ${subscription.id}`);
+              continue;
+            }
 
             // Reset credits based on plan
             let newCredits = 30; // free default
@@ -63,12 +67,14 @@ export async function POST(request: NextRequest) {
               newCredits = 500;
             }
 
-            // Update user data
+            console.log(`💰 Billing user ${userId}: Resetting to ${newCredits} credits, next billing: ${paypalNextBilling}`);
+
+            // Update user data using PayPal's actual billing schedule
             await adminDb.collection('users').doc(userId).update({
               credits: newCredits,
               messagesLeft: newCredits,
               'subscription.lastChargedAt': now.toISOString(),
-              'subscription.nextBillingDate': newNextBilling.toISOString(),
+              'subscription.nextBillingDate': paypalNextBilling, // Use PayPal's date!
               'subscription.status': 'active',
             });
 
