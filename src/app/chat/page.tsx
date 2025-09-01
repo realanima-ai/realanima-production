@@ -2568,7 +2568,7 @@ function Chat() {
                                           document.getElementById('chat-input-field')?.focus();
                                         }, 300);
                                       }}
-                                      className="w-full bg-gradient-to-r from-green-600 to-cyan-600 hover:from-green-700 hover:to-cyan-700 text-white py-3 px-5 rounded-xl transition-all font-medium text-base shadow-lg hover:shadow-green-500/20 mb-4"
+                                      className="w-full bg-gradient-to-r from-green-600 to-cyan-600 hover:from-green-700 hover:to-cyan-700 text-white py-3 px-5 rounded-xl transition-all font-medium text-base shadow-lg hover:shadow-green-500/20"
                                     >
                                       Start Chatting with Voices
                                     </button>
@@ -3344,81 +3344,78 @@ function Chat() {
                                                               : billingData.subscription.status?.charAt(0).toUpperCase() + billingData.subscription.status?.slice(1)}
                                                           </span></p>
 
-                                                          {billingData.subscription.nextBillingDate && (() => {
-                                                            try {
-                                                              // ALWAYS use PayPal's exact date - no calculations!
-                                                              const paypalDate = billingData.subscription.nextBillingDate;
-                                                              console.log('🔍 [CHAT] Raw PayPal next billing date:', paypalDate);
+                                                          {/* Correctly display end date for cancelled subscriptions */}
+                                                          {(() => {
+                                                            // For cancelled subscriptions, show access until date
+                                                            if (billingData.subscription.status === 'cancelled' || billingData.subscription.cancelledAt) {
+                                                              // Try to get the access date from various sources
+                                                              const accessDate = billingData.subscription.nextBillingDate || 
+                                                                               billingData.subscription.cancelledAt ||
+                                                                               billingData.subscription.lastChargedAt;
 
-                                                              let date;
-                                                              if (typeof paypalDate === 'string') {
-                                                                date = new Date(paypalDate);
-                                                              } else if (paypalDate?.seconds) {
-                                                                date = new Date(paypalDate.seconds * 1000);
-                                                              } else {
-                                                                date = new Date(paypalDate);
+                                                              if (accessDate) {
+                                                                try {
+                                                                  let date;
+                                                                  if (typeof accessDate === 'string') {
+                                                                    date = new Date(accessDate);
+                                                                  } else if (accessDate?.seconds) {
+                                                                    date = new Date(accessDate.seconds * 1000);
+                                                                  } else {
+                                                                    date = new Date(accessDate);
+                                                                  }
+
+                                                                  if (!isNaN(date.getTime())) {
+                                                                    // For cancelled subscriptions, if we have next billing date, that's when access ends
+                                                                    // Otherwise, calculate one month from last charge
+                                                                    if (!billingData.subscription.nextBillingDate && billingData.subscription.lastChargedAt) {
+                                                                      // Add one month to last charged date
+                                                                      date.setMonth(date.getMonth() + 1);
+                                                                    }
+
+                                                                    return (
+                                                                      <p>Access until: {date.toLocaleDateString('en-US', {
+                                                                        year: 'numeric',
+                                                                        month: 'long',
+                                                                        day: 'numeric',
+                                                                      })}</p>
+                                                                    );
+                                                                  }
+                                                                } catch (error) {
+                                                                  console.error('Error formatting access date:', error);
+                                                                }
                                                               }
 
-                                                              if (isNaN(date.getTime())) {
-                                                                console.error('❌ [CHAT] Invalid PayPal date:', paypalDate);
-                                                                return null;
-                                                              }
-
-                                                              console.log('📅 [CHAT] Parsed PayPal date:', date);
-
-                                                              const formatDateWithTime = (dateInput: any): string => {
-  try {
-    if (!dateInput) {
-      return 'No date available';
-    }
-
-    let date: Date;
-
-    // Handle PayPal's exact date formats without conversion
-    if (typeof dateInput === 'string') {
-      // PayPal returns ISO strings like "2025-10-01T10:00:00Z"
-      date = new Date(dateInput);
-    } else if (dateInput.seconds) {
-      // Firestore timestamp
-      date = new Date(dateInput.seconds * 1000);
-    } else if (dateInput._seconds) {
-      // Alternative Firestore format
-      date = new Date(dateInput._seconds * 1000);
-    } else if (dateInput instanceof Date) {
-      date = dateInput;
-    } else {
-      console.error('Unknown date format from PayPal:', dateInput);
-      return 'Invalid date format';
-    }
-
-    if (isNaN(date.getTime())) {
-      console.error('Invalid date from PayPal:', dateInput);
-      return 'Invalid date';
-    }
-
-    // Simple, clean date display
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  } catch (error) {
-    console.error('PayPal date formatting error:', error, 'Input:', dateInput);
-    return 'Error formatting date';
-  }
-};
-
-                                                              return (
-                                                                <p>
-                                                                  {billingData.subscription.status === 'cancelled' || billingData.subscription.cancelledAt 
-                                                                    ? 'Access until:' 
-                                                                    : 'Next billing:'} {formatDateWithTime(paypalDate)}
-                                                                </p>
-                                                              );
-                                                            } catch (error) {
-                                                              console.error('❌ [CHAT] Error formatting next billing date:', error);
-                                                              return null;
+                                                              return <p>Access until: Contact support for details</p>;
                                                             }
+
+                                                            // For active subscriptions, show next billing date
+                                                            if (billingData.subscription.nextBillingDate) {
+                                                              try {
+                                                                const paypalDate = billingData.subscription.nextBillingDate;
+                                                                let date;
+                                                                if (typeof paypalDate === 'string') {
+                                                                  date = new Date(paypalDate);
+                                                                } else if (paypalDate?.seconds) {
+                                                                  date = new Date(paypalDate.seconds * 1000);
+                                                                } else {
+                                                                  date = new Date(paypalDate);
+                                                                }
+
+                                                                if (!isNaN(date.getTime())) {
+                                                                  return (
+                                                                    <p>Next billing: {date.toLocaleDateString('en-US', {
+                                                                      year: 'numeric',
+                                                                      month: 'long',
+                                                                      day: 'numeric',
+                                                                    })}</p>
+                                                                  );
+                                                                }
+                                                              } catch (error) {
+                                                                console.error('Error formatting next billing date:', error);
+                                                              }
+                                                            }
+
+                                                            return null;
                                                           })()}
 
                                                           {/* Last Charged - Show only for active subscriptions */}
@@ -3431,10 +3428,7 @@ function Chat() {
                                                           )}
 
                                                           {(billingData.subscription.cancelledAt || billingData.subscription.status === 'cancelled') && (
-                                                            <>
-                                                              <p>Cancelled on: {formatPayPalDate(billingData.subscription.cancelledAt)}</p>
-                                                              <p className="text-yellow-400 text-xs">Your subscription will end on the access date above.</p>
-                                                            </>
+                                                            <p>Cancelled on: {formatPayPalDate(billingData.subscription.cancelledAt)}</p>
                                                           )}
 
                                                           {billingData.subscription.subscriptionId && (
