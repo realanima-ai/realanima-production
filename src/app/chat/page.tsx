@@ -271,37 +271,37 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                           }, [isDragging]);
 
                           return (
-                            <div className="mb-8">
-                              <div className="flex justify-between items-center mb-4">
+                            <div className="mb-6 md:mb-8">
+                              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-3 sm:space-y-0">
                                 {searchQuery.trim() ? (
-                                  <h2 className="text-xl font-bold text-white">
+                                  <h2 className="text-lg sm:text-xl font-bold text-white">
                                     Search Results
                                     <span className="text-sm font-normal text-gray-400 ml-2">
                                       ({filteredCharacters.length} found)
                                     </span>
                                   </h2>
                                 ) : (
-                                  <h2 className="text-xl font-bold text-white">Popular Characters</h2>
+                                  <h2 className="text-lg sm:text-xl font-bold text-white">Popular Characters</h2>
                                 )}
-                                <div className="relative w-80">
+                                <div className="relative w-full sm:w-80">
                                   <input
                                     type="text"
                                     placeholder="Search characters..."
-                                    className="w-full bg-black/60 text-white text-sm rounded-lg pl-12 pr-10 py-3 border-2 border-gray-700/50 focus:outline-none focus:border-cyan-500/80 shadow-lg"
+                                    className="w-full bg-black/60 text-white text-sm rounded-lg pl-10 pr-8 py-2.5 sm:pl-12 sm:pr-10 sm:py-3 border-2 border-gray-700/50 focus:outline-none focus:border-cyan-500/80 shadow-lg text-xs sm:text-sm"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                   />
-                                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <div className="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
                                   </div>
                                   {searchQuery && (
                                     <button
                                       onClick={() => setSearchQuery('')}
-                                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                                      className="absolute inset-y-0 right-0 pr-2 sm:pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
                                     >
-                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                       </svg>
                                     </button>
@@ -592,6 +592,7 @@ function Chat() {
                           const [showAccountManagement, setShowAccountManagement] = useState(false);
                           const [showBillingDropdown, setShowBillingDropdown] = useState(false);
                           const [sidebarSearchQuery, setSidebarSearchQuery] = useState('');
+                          const [showMobileSidebar, setShowMobileSidebar] = useState(false);
 
                           // Define billing data interface
                           interface BillingData {
@@ -3915,8 +3916,18 @@ function Chat() {
                                 </div>
                               )}
 
+                              {/* Mobile Sidebar Toggle */}
+                              <button
+                                className="lg:hidden fixed top-4 left-4 z-50 bg-gray-900/80 backdrop-blur-sm p-2 rounded-lg border border-gray-800/50"
+                                onClick={() => setShowMobileSidebar(!showMobileSidebar)}
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                              </button>
+
                               {/* Left Sidebar - Minimalist */}
-                              <div className="w-72 border-r border-gray-900/50 flex flex-col bg-black">
+                              <div className="w-72 border-r border-gray-900/50 flex-col bg-black hidden lg:flex">
                                 <div className="p-4 border-b border-gray-900/50">
                                   <h1 
                                     className="text-lg font-bold text-white cursor-pointer hover:opacity-80 transition-opacity tracking-wide" 
@@ -4291,15 +4302,26 @@ function Chat() {
                                 <div className="flex-1 flex flex-col relative">
                                   {/* Character Header - border made invisible */}
                                   <div className="p-2 mt-3 flex justify-between items-center bg-black relative">
-                                    <button 
-                                      className="flex items-center text-gray-300 hover:text-white text-xs bg-gray-950/50 px-2 py-1 rounded-md transition-colors"
-                                      onClick={() => navigateTo('discover')}
-                                    >
-                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                      </svg>
-                                      Back
-                                    </button>
+                                    {/* Mobile Menu Toggle + Back Button */}
+                                    <div className="flex items-center space-x-2">
+                                      <button 
+                                        onClick={() => setShowMobileSidebar(true)}
+                                        className="lg:hidden p-2 rounded-md bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
+                                      >
+                                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                        </svg>
+                                      </button>
+                                      <button 
+                                        className="flex items-center text-gray-300 hover:text-white text-xs bg-gray-950/50 px-2 py-1 rounded-md transition-colors"
+                                        onClick={() => navigateTo('discover')}
+                                      >
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                                        </svg>
+                                        Back
+                                      </button>
+                                    </div>
 
                                     {/* Centered Character Info */}
                                     <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 flex items-center">
