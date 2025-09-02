@@ -3916,17 +3916,15 @@ function Chat() {
                                 </div>
                               )}
 
-                              {/* Mobile Sidebar Toggle - Hide when sidebar is open */}
-                              {!showMobileSidebar && (
-                                <button
-                                  className="lg:hidden fixed top-4 left-4 z-[100] bg-gray-900/80 backdrop-blur-sm p-2 rounded-lg border border-gray-800/50"
-                                  onClick={() => setShowMobileSidebar(!showMobileSidebar)}
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                                  </svg>
-                                </button>
-                              )}
+                              {/* Mobile Sidebar Toggle */}
+                              <button
+                                className="lg:hidden fixed top-4 left-4 z-[100] bg-gray-900/80 backdrop-blur-sm p-2 rounded-lg border border-gray-800/50"
+                                onClick={() => setShowMobileSidebar(!showMobileSidebar)}
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                              </button>
 
                               {/* Mobile Sidebar Overlay */}
                               {showMobileSidebar && (
@@ -3941,110 +3939,106 @@ function Chat() {
                                   <div className={`lg:hidden fixed left-0 top-0 h-full w-72 bg-black border-r border-gray-900/50 z-[95] transform transition-transform duration-300 ease-in-out ${
                                     showMobileSidebar ? 'translate-x-0' : '-translate-x-full'
                                   }`}>
-                                    <div className="flex flex-col h-full">
-                                      {/* Header */}
-                                      <div className="p-4 border-b border-gray-900/50 flex-shrink-0">
-                                        <div className="flex items-center justify-between">
-                                          <h1 
-                                            className="text-lg font-bold text-white cursor-pointer hover:opacity-80 transition-opacity tracking-wide" 
-                                            style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
-                                            onClick={() => router.push('/')}
+                                    <div className="p-4 border-b border-gray-900/50">
+                                      <div className="flex items-center justify-between">
+                                        <h1 
+                                          className="text-lg font-bold text-white cursor-pointer hover:opacity-80 transition-opacity tracking-wide" 
+                                          style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
+                                          onClick={() => router.push('/')}
+                                        >
+                                          <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                                            RealAnima AI
+                                          </span>
+                                        </h1>
+                                        <button
+                                          onClick={() => setShowMobileSidebar(false)}
+                                          className="p-2 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                          </svg>
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    <div className="px-4 py-3">
+                                      <div className="flex items-center justify-between">
+                                        <p className="text-sm text-gray-500">
+                                          Messages left: <span className="text-cyan-400 font-medium">
+                                            {messagesLeft === null ? '...' : messagesLeft}
+                                          </span>
+                                        </p>
+                                        <div className="relative group">
+                                          <svg 
+                                            xmlns="http://www.w3.org/2000/svg" 
+                                            className="h-5 w-5 text-gray-500 cursor-pointer" 
+                                            fill="none" 
+                                            viewBox="0 0 24 24" 
+                                            stroke="currentColor"
                                           >
-                                            <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                                              RealAnima AI
-                                            </span>
-                                          </h1>
-                                          <button
-                                            onClick={() => setShowMobileSidebar(false)}
-                                            className="p-2 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
-                                          >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                          </button>
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                          </svg>
+                                          <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50">
+                                            Your messages reset every day
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="p-3 flex-1 flex flex-col min-h-0">
+                                      {/* Menu Items */}
+                                      <div className="space-y-1 mb-4 flex-shrink-0">
+                                        <div 
+                                          className={`flex items-center p-3 rounded-md transition-colors cursor-pointer ${view === 'discover' ? 'bg-cyan-950/30 text-cyan-400' : 'text-white hover:bg-gray-950/60'}`}
+                                          onClick={() => {
+                                            navigateTo('discover');
+                                            setShowMobileSidebar(false);
+                                          }}
+                                        >
+                                          <Image 
+                                            src={theme === 'light' ? "/icons/discover-light.png" : "/icons/discover-dark.png"}
+                                            alt="Discover" 
+                                            width={32} 
+                                            height={32} 
+                                            className="mr-2.5" 
+                                          />
+                                          <span className="text-base font-medium">Discover</span>
                                         </div>
                                       </div>
 
-                                      {/* Messages Counter */}
-                                      <div className="px-4 py-3 flex-shrink-0">
-                                        <div className="flex items-center justify-between">
-                                          <p className="text-sm text-gray-500">
-                                            Messages left: <span className="text-cyan-400 font-medium">
-                                              {messagesLeft === null ? '...' : messagesLeft}
-                                            </span>
-                                          </p>
-                                          <div className="relative group">
-                                            <svg 
-                                              xmlns="http://www.w3.org/2000/svg" 
-                                              className="h-5 w-5 text-gray-500 cursor-pointer" 
-                                              fill="none" 
-                                              viewBox="0 0 24 24" 
-                                              stroke="currentColor"
+                                      {/* Search Box */}
+                                      <div className="mb-4 flex-shrink-0">
+                                        <div className="relative">
+                                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                          </div>
+                                          <input 
+                                            type="text" 
+                                            placeholder="Search" 
+                                            value={sidebarSearchQuery}
+                                            onChange={(e) => setSidebarSearchQuery(e.target.value)}
+                                            className="w-full bg-gray-950/50 text-white text-sm rounded-md pl-10 pr-9 py-2.5 border border-gray-800/30 focus:outline-none focus:border-cyan-500/50"
+                                          />
+                                          {sidebarSearchQuery && (
+                                            <button
+                                              onClick={() => setSidebarSearchQuery('')}
+                                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
                                             >
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                            <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50">
-                                              Your messages reset every day
-                                            </div>
-                                          </div>
+                                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                              </svg>
+                                            </button>
+                                          )}
                                         </div>
                                       </div>
 
-                                      {/* Main Content Area */}
-                                      <div className="flex-1 p-3 flex flex-col min-h-0">
-                                        {/* Menu Items */}
-                                        <div className="space-y-1 mb-4 flex-shrink-0">
-                                          <div 
-                                            className={`flex items-center p-3 rounded-md transition-colors cursor-pointer ${view === 'discover' ? 'bg-cyan-950/30 text-cyan-400' : 'text-white hover:bg-gray-950/60'}`}
-                                            onClick={() => {
-                                              navigateTo('discover');
-                                              setShowMobileSidebar(false);
-                                            }}
-                                          >
-                                            <Image 
-                                              src={theme === 'light' ? "/icons/discover-light.png" : "/icons/discover-dark.png"}
-                                              alt="Discover" 
-                                              width={32} 
-                                              height={32} 
-                                              className="mr-2.5" 
-                                            />
-                                            <span className="text-base font-medium">Discover</span>
-                                          </div>
-                                        </div>
-
-                                        {/* Search Box */}
-                                        <div className="mb-4 flex-shrink-0">
-                                          <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                              </svg>
-                                            </div>
-                                            <input 
-                                              type="text" 
-                                              placeholder="Search" 
-                                              value={sidebarSearchQuery}
-                                              onChange={(e) => setSidebarSearchQuery(e.target.value)}
-                                              className="w-full bg-gray-950/50 text-white text-sm rounded-md pl-10 pr-9 py-2.5 border border-gray-800/30 focus:outline-none focus:border-cyan-500/50"
-                                            />
-                                            {sidebarSearchQuery && (
-                                              <button
-                                                onClick={() => setSidebarSearchQuery('')}
-                                                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
-                                              >
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
-                                              </button>
-                                            )}
-                                          </div>
-                                        </div>
-
-                                        {/* Recent Conversations - Mobile Version */}
-                                        <div className="flex-1 overflow-y-auto min-h-0 pr-1" style={{
-                                          scrollbarWidth: 'none',
-                                          msOverflowStyle: 'none'
-                                        }}>
+                                      {/* Recent Conversations - Mobile Version */}
+                                      <div className="flex-1 overflow-y-auto min-h-0 mb-4 pr-1" style={{
+                                        scrollbarWidth: 'none',
+                                        msOverflowStyle: 'none'
+                                      }}>
                                         {(() => {
                                           // Same logic as desktop sidebar for conversations
                                           const filteredConversations = sidebarSearchQuery.trim() 
@@ -4245,8 +4239,8 @@ function Chat() {
                                         })()}
                                       </div>
 
-                                      {/* Footer Section - Mobile (Fixed at bottom) */}
-                                      <div className="flex-shrink-0 p-3 border-t border-gray-800/30">
+                                      {/* Footer Section - Mobile */}
+                                      <div className="flex-shrink-0">
                                         {/* Terms and Policy */}
                                         <div className="flex justify-center space-x-2 text-[10px] text-gray-500 mb-3">
                                           <Link href="/terms" className="hover:text-cyan-400 transition-colors cursor-pointer">
