@@ -455,7 +455,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                   display: none;
                                 }
                               `}</style>
-                              <div className="p-6">
+                              <div className="p-4 md:p-6">
                                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6">
                                     <div className="mb-4 lg:mb-0">
                                       <h1 className="text-xl font-medium text-white" style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}>
@@ -2664,7 +2664,7 @@ function Chat() {
                                         setShowFirstResponseVoiceModal(false);
                                         router.push('/subscription');
                                       }}
-                                      className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white py-3 px-5 rounded-xl transition-all font-medium text-base shadow-lg hover:shadow-cyan-500/20 mb-4"
+                                      className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white py-3 px-5 rounded-xl transition-all font-medium text-base shadow-lg hover:shadow-cyan-500/20"
                                     >
                                       Upgrade to Hear Their Voice
                                     </button>
@@ -4454,7 +4454,7 @@ function Chat() {
                                             }}
                                             className="w-full flex items-center p-3 text-gray-400 hover:text-white hover:bg-gray-800/20 rounded-md transition-colors text-left"
                                           >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-500 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <svg xmlns="http://www.w3.org/svg" className="h-4 w-4 text-gray-500 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                                             </svg>
                                             <span className="text-sm">New chat</span>
@@ -4629,7 +4629,7 @@ function Chat() {
 
                                   {/* Chat Messages */}
                                   <div 
-                                    className="flex-1 overflow-y-auto p-4 space-y-4 bg-black auto-hide-scrollbar" 
+                                    className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4" 
                                     onScroll={(e) => {
                                       const target = e.currentTarget;
                                       if (!target.classList.contains('scrolling')) {
@@ -4651,48 +4651,54 @@ function Chat() {
                                   >
                                     <div className="px-6 md:px-10 lg:px-16 max-w-3xl mx-auto space-y-4">
                                       {messages.map((msg, index) => (
-                                        <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fadeIn`}>
-                                          <div className={`flex items-start ${msg.role === 'user' ? 'max-w-[70%]' : ''}`}>
+                                        <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                          <div className={`max-w-[90%] md:max-w-[85%] ${msg.role === 'user' ? 'bg-cyan-600' : 'bg-gray-800'} text-white rounded-lg px-3 md:px-4 py-2 md:py-3 shadow-lg relative`}>
                                             {msg.role === 'assistant' && (
-                                              <div className="relative w-8 h-8 mr-2">
-                                                <Image 
-                                                  src={getCharacterImage(character || 'gojo')}
-                                                  alt={getCharacterName(character || 'gojo')}
-                                                  fill
-                                                  className="rounded-full object-cover"
-                                                />
-                                              </div>
-                                            )}
-                                            <div className={`rounded-lg px-2.5 py-2 ${
-                                              msg.role === 'user' 
-                                                ? 'bg-cyan-500/20 text-white min-w-[40px]' 
-                                                : 'bg-gray-300/10 max-w-[70%]'
-                                            }`}>
-                                              <div className={`${msg.role === 'user' ? 'text-white text-sm' : 'text-gray-200 text-sm'}`}>
-                                                {msg.content}
-                                              </div>
-                                            </div>
-
-                                            {/* Audio Playing Indicator - Only show for AI messages when audio is playing and user has premium/ultimate */}
-                                            {msg.role === 'assistant' && 
-                                             audioPlayingForMessage === index && 
-                                             (currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && 
-                                             isVoiceResponseEnabled && (
-                                              <div className="ml-2 flex items-end pb-1">
-                                                <div className="w-6 h-6 bg-cyan-500/24 rounded-full flex items-center justify-center animate-pulse">
-                                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-cyan-400" fill="currentColor" viewBox="0 0 24 24">
-                                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                                                  </svg>
+                                              <div className="flex items-center mb-2">
+                                                <div className="relative w-5 h-5 md:w-6 md:h-6 mr-2">
+                                                  <Image 
+                                                    src={getCharacterImage(character || 'gojo')}
+                                                    alt={getCharacterName(character || 'gojo')}
+                                                    fill
+                                                    className="rounded-full object-cover"
+                                                  />
                                                 </div>
+                                                <span className="text-xs font-medium text-gray-300">
+                                                  {getCharacterName(character || 'gojo')}
+                                                </span>
+                                                {/* Audio play/pause button and loading indicator */}
+                                                {isVoiceResponseEnabled && (currentUserPlan === 'premium' || currentUserPlan === 'ultimate') && (
+                                                  <div className="ml-auto flex items-center">
+                                                    {isGeneratingVoice && index === messages.length - 1 && (
+                                                      <div className="flex items-center mr-2">
+                                                        <div className="animate-spin rounded-full h-3 w-3 md:h-4 md:w-4 border-b-2 border-cyan-400"></div>
+                                                        <span className="text-xs text-gray-400 ml-1 hidden md:inline">Generating voice...</span>
+                                                      </div>
+                                                    )}
+                                                    {audioPlayingForMessage === index && (
+                                                      <div className="flex items-center">
+                                                        <div className="flex space-x-1 mr-2">
+                                                          <div className="w-1 h-2 md:h-3 bg-cyan-400 animate-pulse"></div>
+                                                          <div className="w-1 h-3 md:h-4 bg-cyan-400 animate-pulse" style={{ animationDelay: '0.1s' }}></div>
+                                                          <div className="w-1 h-2 md:h-3 bg-cyan-400 animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                                                        </div>
+                                                        <span className="text-xs text-cyan-400 hidden md:inline">Playing...</span>
+                                                      </div>
+                                                    )}
+                                                  </div>
+                                                )}
                                               </div>
                                             )}
+                                            <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                                              {msg.content}
+                                            </div>
                                           </div>
                                         </div>
                                       ))}
                                       {(isLoading || isGeneratingVoice) && (
                                         <div className="flex justify-start animate-fadeIn">
-                                          <div className="flex items-start">
-                                            <div className="relative w-8 h-8 mr-2">
+                                          <div className="flex items-start max-w-[90%] md:max-w-[85%]">
+                                            <div className="relative w-5 h-5 md:w-6 md:h-6 mr-2">
                                               <Image 
                                                 src={getCharacterImage(character || 'gojo')}
                                                 alt={getCharacterName(character || 'gojo')}
@@ -4712,8 +4718,8 @@ function Chat() {
                                       {/* Live transcription display - shows on user side only while listening and not in call interface */}
                                       {isCallActive && liveTranscriptDisplay && callStatus === 'listening' && !showCallInterface && (
                                         <div className="flex justify-end animate-fadeIn">
-                                          <div className="flex items-start max-w-[70%]">
-                                            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-3 py-3">
+                                          <div className="flex items-start max-w-[90%] md:max-w-[85%]">
+                                            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-3 md:px-4 py-2 md:py-3">
                                               <div className="text-cyan-300 text-sm italic">
                                                 {liveTranscriptDisplay}...
                                               </div>
@@ -4729,115 +4735,96 @@ function Chat() {
                                     </div>
                                   </div>
 
-                                  {/* Message Input */}
-                                  <div className="p-3 bg-black border-t border-transparent">
-                                    <div className="relative mb-2 px-6 md:px-10 lg:px-16 max-w-3xl mx-auto">
-                                      <div className="flex items-center">
-                                        <div className={`relative ${input.length > 50 ? 'rounded-xl' : 'rounded-full'} bg-black border border-gray-800/50 overflow-hidden w-full flex items-center transition-all duration-200`}>
-                                          <div className="flex-grow relative w-full">
-                                            <textarea
-                                              ref={inputRef}
-                                              defaultValue={input}
-                                              onInput={(e) => {
-                                                const target = e.target as HTMLTextAreaElement;
+                                  {/* Input Area */}
+                                  <div className="p-3 md:p-4 border-t border-gray-900/50 bg-black">
+                                    <form onSubmit={handleSendMessage} className="flex space-x-2">
+                                      <div className="flex-1 relative">
+                                        <textarea
+                                          ref={inputRef}
+                                          id="chat-input-field"
+                                          placeholder={placeholderText}
+                                          value={input}
+                                          onChange={(e) => {
+                                            setInput(e.target.value);
 
-                                                // Update React state with debouncing to reduce re-renders
-                                                if (updateTimeoutRef.current) {
-                                                  clearTimeout(updateTimeoutRef.current);
-                                                }
-                                                updateTimeoutRef.current = setTimeout(() => {
-                                                  setInput(target.value);
-                                                }, 300);
+                                            // Auto-resize textarea
+                                            const textarea = e.target;
+                                            textarea.style.height = '46px';
+                                            const scrollHeight = Math.min(textarea.scrollHeight, 120); // Max 120px (about 4 lines)
+                                            textarea.style.height = `${scrollHeight}px`;
 
-                                                // Handle height adjustment immediately without blocking
-                                                requestAnimationFrame(() => {
-                                                  target.style.height = 'auto';
-                                                  const newHeight = Math.min(target.scrollHeight, 150);
-                                                  target.style.height = newHeight + 'px';
-                                                  target.style.overflowY = target.scrollHeight > 150 ? 'scroll' : 'hidden';
-                                                });
-                                              }}
-                                              placeholder={placeholderText}
-                                              className="w-full bg-transparent text-white py-3 text-sm focus:outline-none min-h-[46px] max-h-[150px] resize-none scrollbar-custombox-border leading-relaxed break-words"
-                                              id="chat-input-field"
-                                              rows={1}
-                                              onKeyDown={(e) => {
-                                                if (e.key === 'Enter' && !e.shiftKey) {
-                                                  e.preventDefault();
-                                                  const currentValue = (e.target as HTMLTextAreaElement).value;
-                                                  if (currentValue.trim() !== '' && !isLoading && !isGeneratingVoice && audioPlayingForMessage === null) {
-                                                    handleSendMessage(e);
-                                                  }
-                                                }
-                                              }}
-                                              style={{
-                                                paddingLeft: '16px', 
-                                                paddingRight: '16px',
-                                                textIndent: '0',
-                                                whiteSpace: 'pre-wrap',
-                                                wordBreak: 'break-word',
-                                                overflowY: 'hidden'
-                                              }}
-                                            />
-                                          </div>
-                                          <div className="flex-shrink-0 pr-2">
-                                            <button
-                                              type="button"
-                                              onClick={isLoading || isGeneratingVoice ? handleCancelMessage : handleSendMessage}
-                                              disabled={audioPlayingForMessage !== null && !isLoading && !isGeneratingVoice}
-                                              className={`rounded-full p-2 transition-colors flex items-center justify-center shadow-sm text-white ${
-                                                audioPlayingForMessage !== null && !isLoading && !isGeneratingVoice
-                                                  ? 'bg-gray-600 cursor-not-allowed opacity-50'
-                                                  : 'bg-cyan-600 hover:bg-cyan-700'
-                                              }`}
-                                              title={
-                                                isLoading || isGeneratingVoice 
-                                                  ? 'Stop generation' 
-                                                  : audioPlayingForMessage !== null
-                                                  ? 'Wait for audio to finish'
-                                                  : 'Send message'
+                                            // Show/hide scrollbar based on content
+                                            if (scrollHeight >= 120) {
+                                              textarea.style.overflowY = 'auto';
+                                            } else {
+                                              textarea.style.overflowY = 'hidden';
+                                            }
+
+                                            // Clear the timeout if user is still typing
+                                            if (updateTimeoutRef.current) {
+                                              clearTimeout(updateTimeoutRef.current);
+                                            }
+
+                                            // Update after user stops typing for 500ms
+                                            updateTimeoutRef.current = setTimeout(() => {
+                                              if (inputRef.current) {
+                                                setInput(inputRef.current.value);
                                               }
-                                            >
-                                              {isLoading || isGeneratingVoice ? (
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                                                  <path d="M6 6h12v12H6z"/>
-                                                </svg>
-                                              ) : (
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                                                </svg>
-                                              )}
-                                            </button>
-                                          </div>
-                                        </div>
-                                         <div className="flex-shrink-0 pr-2">
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              setShowComingSoonModal(true);
-                                            }}
-                                            className={`rounded-full ml-2 transition-colors shadow-md flex items-center justify-center relative ${
-                                              isCallActive
-                                                ? 'bg-gray-600 cursor-not-allowed opacity-50'
-                                                : 'bg-cyan-600 hover:bg-cyan-700 text-white'
-                                            }`}
-                                            disabled={isCallActive}
-                                            style={{
-                                              height: '46px',
-                                              width: '46px',
-                                              alignSelf: 'center'
-                                            }}
-                                          >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                            </svg>
-                                          </button>
-                                        </div>
+                                            }, 500);
+                                          }}
+                                          onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && !e.shiftKey) {
+                                              e.preventDefault();
+                                              handleSendMessage(e as any);
+                                            }
+                                          }}
+                                          className="w-full bg-gray-950/50 text-white rounded-lg px-3 md:px-4 py-2 md:py-3 pr-10 md:pr-12 border border-gray-800/30 focus:outline-none focus:border-cyan-500/50 resize-none transition-all placeholder-gray-500 leading-relaxed text-sm"
+                                          rows={1}
+                                          style={{ 
+                                            minHeight: '42px',
+                                            maxHeight: '120px',
+                                            scrollbarWidth: 'thin',
+                                            scrollbarColor: '#374151 transparent'
+                                          }}
+                                          disabled={isLoading}
+                                        />
+                                        <button
+                                          type="submit"
+                                          disabled={isLoading || input.trim() === ''}
+                                          className="absolute right-2 md:right-3 top-1/2 transform -translate-y-1/2 text-cyan-400 hover:text-cyan-300 disabled:text-gray-600 disabled:hover:text-gray-600 transition-colors"
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                          </svg>
+                                        </button>
                                       </div>
-                                    </div>
-                                    <div className="flex justify-center">
-                                      <p className="text-[10px] text-gray-500">AI responses are for entertainment purposes. Not to be relied upon as fact or advice.</p>
-                                    </div>
+                                      <div className="flex-shrink-0 pr-2">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setShowComingSoonModal(true);
+                                          }}
+                                          className={`rounded-full ml-2 transition-colors shadow-md flex items-center justify-center relative ${
+                                            isCallActive
+                                              ? 'bg-gray-600 cursor-not-allowed opacity-50'
+                                              : 'bg-cyan-600 hover:bg-cyan-700 text-white'
+                                          }`}
+                                          disabled={isCallActive}
+                                          style={{
+                                            height: '46px',
+                                            width: '46px',
+                                            alignSelf: 'center'
+                                          }}
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                          </svg>
+                                        </button>
+                                      </div>
+                                    </form>
+                                  </div>
+                                  <div className="flex justify-center">
+                                    <p className="text-[10px] text-gray-500">AI responses are for entertainment purposes. Not to be relied upon as fact or advice.</p>
                                   </div>
                                 </div>
                               )}
