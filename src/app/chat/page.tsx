@@ -12,6 +12,7 @@ import { useSearchParams } from 'next/navigation';
                         import BillingSection from '@/components/BillingSection';
                         import ChatSupportBubble from '@/components/ChatSupportBubble';
 import Link from 'next/link';
+import TopicGeneratorButton from '@/components/TopicGeneratorButton';
 
 // Wrap the Chat component in a Suspense boundary to satisfy Next.js requirements
 export default function ChatPage() {
@@ -393,7 +394,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                               )}
                             </div>
                           );
-                        };
+                          };
 
                         // Minimalist discover view
                         const DiscoverView = ({ onSelectCharacter, loading }: {
@@ -519,8 +520,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                                   </div>
                                 </div>
                               </div>
-                            </div>
-                          );
+                            );
                           };
 
                         // Main Chat component with minimalist design
@@ -1049,7 +1049,7 @@ function Chat() {
                             // Check cache first (valid for 10 seconds)
                             const cacheKey = `${user.uid}-${character}`;
                             const cached = historyCache.get(cacheKey);
-                            const now = Date.now();
+                            const now = Date.Date.now();
 
                             if (!forceRefresh && cached && (now - cached.timestamp < 10000)) {
                               console.log('Using cached history for character:', character);
@@ -2039,6 +2039,152 @@ function Chat() {
                           const handleSelectCharacter = (char: string) => {
                             router.push(`/chat?character=${char}`);
                           };
+
+                          // Deduct message credit
+                          const handleDeductMessage = async () => {
+                            if (!user) return false;
+
+                            // Check if user has messages left
+                            if (messagesLeft === null || messagesLeft === 0) {
+                              if (messagesLeft === null) {
+                                // Show a brief message indicating loading
+                                showCustomAlert(
+                                  'Loading',
+                                  'Please wait while we load your message count.',
+                                  { type: 'info' }
+                                );
+                                return false;
+                              }
+                              // If out of messages, prompt to upgrade
+                              setShowCreditModal(true);
+                              return false;
+                            }
+
+                            // Decrement message count locally immediately for perceived speed
+                            setMessagesLeft(prev => (prev ? prev - 1 : 0));
+
+                            try {
+                              const token = await user.getIdToken();
+                              const response = await fetch('/api/user/deduct-message', {
+                                method: 'POST',
+                                headers: {
+                                  'Authorization': `Bearer ${token}`,
+                                  'Content-Type': 'application/json',
+                                },
+                              });
+
+                              if (!response.ok) {
+                                // If deduction failed, revert the local count and show an error
+                                const errorData = await response.json();
+                                console.error('Failed to deduct message:', errorData.error);
+                                setMessagesLeft(prev => (prev !== null ? prev + 1 : 1)); // Revert count
+                                showCustomAlert('Error', errorData.error || 'Failed to deduct message credit. Please try again.', { type: 'error' });
+                                return false;
+                              }
+
+                              // Successfully deducted
+                              return true;
+                            } catch (error) {
+                              console.error('Error deducting message:', error);
+                              setMessagesLeft(prev => (prev !== null ? prev + 1 : 1)); // Revert count on error
+                              showCustomAlert('Error', 'Failed to deduct message credit. Please check your connection and try again.', { type: 'error' });
+                              return false;
+                            }
+                          };
+
+                          // Handle scenario selection from TopicGeneratorButton
+                          const handleScenarioSelect = async (scenario: string) => {
+                            // First, deduct a message credit
+                            const deducted = await handleDeductMessage();
+                            if (!deducted) return; // Stop if message credit deduction failed
+
+                            // Then, send the scenario as a message
+                            const userMessage: Message = { role: 'user', content: `Generate a topic based on: ${scenario}` };
+                            setMessages(prev => [...prev, userMessage]);
+
+                            // Reset input and trigger send message logic
+                            if (inputRef.current) {
+                              inputRef.current.value = '';
+                              inputRef.current.style.height = '46px';
+                              inputRef.current.scrollTop = 0;
+                              inputRef.current.style.overflowY = 'hidden';
+                            }
+                            setInput('');
+                            setIsLoading(true);
+
+                            // Create abort controller for this request
+                            const controller = new AbortController();
+                            setAbortController(controller);
+
+                            try {
+                              if (!user || !character) {
+                                console.error('User or character not found for scenario generation');
+                                setIsLoading(false);
+                                setAbortController(null);
+                                return;
+                              }
+
+                              const token = await user.getIdToken();
+
+                              // Step 1: Get text response from chat API with the scenario context
+                              const response = await fetch(`/api/conversation/${character}/chat`, {
+                                method: 'POST',
+                                headers: {
+                                  'Authorization': `Bearer ${token}`,
+                                  'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                  message: `Generate a topic based on: ${scenario}`,
+                                  sessionId: sessionId
+                                }),
+                                signal: controller.signal
+                              });
+
+                              if (response.ok) {
+                                const data = await response.json();
+                                const aiResponseText = data.response;
+                                const aiMessage: Message = { role: 'assistant', content: aiResponseText };
+
+                                // Update state with the AI response
+                                setMessages(prev => [...prev, aiMessage]);
+                                setMessagesLeft(data.messagesLeft);
+
+                                // Add character to recents if they are newly selected
+                                if (character) {
+                                  addToRecents(character);
+                                }
+                              } else {
+                                // Handle API errors
+                                let errorMessage: Message;
+                                try {
+                                  const errorData = await response.json();
+                                  errorMessage = { role: 'assistant', content: errorData.error || 'Failed to generate topic. Please try again.' };
+                                } catch (parseError) {
+                                  errorMessage = { role: 'assistant', content: 'An error occurred. Please try again.' };
+                                }
+                                setMessages(prev => [...prev, errorMessage]);
+                              }
+                            } catch (error: any) {
+                              // Handle network or abort errors
+                              if (error.name === 'AbortError') {
+                                console.log('Scenario generation request cancelled by user');
+                                const cancelledMessage: Message = { role: 'assistant', content: '✋ Topic generation cancelled by user.' };
+                                setMessages(prev => [...prev, cancelledMessage]);
+                              } else {
+                                console.error('Error generating scenario topic:', error);
+                                const errorMessage: Message = { role: 'assistant', content: 'Failed to generate topic. Please check your connection.' };
+                                setMessages(prev => [...prev, errorMessage]);
+                              }
+                            } finally {
+                              setIsLoading(false);
+                              setAbortController(null);
+                              // Auto-focus the input field after completing the action
+                              setTimeout(() => {
+                                document.getElementById('chat-input-field')?.focus();
+                              }, 100);
+                            }
+                          };
+
 
                           const getInitialMessage = (char: string) => {
                             switch(char) {
@@ -3934,7 +4080,7 @@ function Chat() {
                                     className="lg:hidden fixed inset-0 bg-black/50 z-[90]"
                                     onClick={() => setShowMobileSidebar(false)}
                                   />
-                                  
+
                                   {/* Mobile Sidebar */}
                                   <div className={`lg:hidden fixed left-0 top-0 h-full w-72 bg-black border-r border-gray-900/50 z-[95] transform transition-transform duration-300 ease-in-out ${
                                     showMobileSidebar ? 'translate-x-0' : '-translate-x-full'
@@ -4040,13 +4186,14 @@ function Chat() {
                                         msOverflowStyle: 'none'
                                       }}>
                                         {(() => {
-                                          // Same logic as desktop sidebar for conversations
+                                          // Filter conversations based on search query
                                           const filteredConversations = sidebarSearchQuery.trim() 
                                             ? recentConversations.filter(conv => 
                                                 conv.name.toLowerCase().includes(sidebarSearchQuery.toLowerCase())
                                               )
                                             : recentConversations;
 
+                                          // Group the filtered conversations
                                           const now = new Date();
                                           const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
                                           const yesterday = new Date(today.getTime() - (24 * 60 * 60 * 1000));
@@ -4089,6 +4236,7 @@ function Chat() {
 
                                           if (!hasAnyConversations) {
                                             if (sidebarSearchQuery.trim()) {
+                                              // Show "no search results" message
                                               return (
                                                 <div className="flex flex-col items-center justify-center py-8 px-4">
                                                   <div className="w-12 h-12 rounded-full bg-gray-800/50 flex items-center justify-center mb-3">
@@ -4101,6 +4249,7 @@ function Chat() {
                                                 </div>
                                               );
                                             } else {
+                                              // Show "no conversations" message
                                               return (
                                                 <div className="flex flex-col items-center justify-center py-8 px-4">
                                                   <div className="w-12 h-12 rounded-full bg-gray-800/50 flex items-center justify-center mb-3">
@@ -4333,7 +4482,7 @@ function Chat() {
                                       </div>
                                     </div>
                                   </div>
-                                </>
+                                </div>
                               )}
 
                               {/* Left Sidebar - Minimalist */}
@@ -4524,7 +4673,10 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={handleSelectCharacter}
+                                                    onClick={(id) => {
+                                                      handleSelectCharacter(id);
+                                                      setShowMobileSidebar(false);
+                                                    }}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4543,7 +4695,10 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={handleSelectCharacter}
+                                                    onClick={(id) => {
+                                                      handleSelectCharacter(id);
+                                                      setShowMobileSidebar(false);
+                                                    }}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4562,7 +4717,10 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={handleSelectCharacter}
+                                                    onClick={(id) => {
+                                                      handleSelectCharacter(id);
+                                                      setShowMobileSidebar(false);
+                                                    }}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4581,7 +4739,10 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={handleSelectCharacter}
+                                                    onClick={(id) => {
+                                                      handleSelectCharacter(id);
+                                                      setShowMobileSidebar(false);
+                                                    }}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4600,7 +4761,10 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={handleSelectCharacter}
+                                                    onClick={(id) => {
+                                                      handleSelectCharacter(id);
+                                                      setShowMobileSidebar(false);
+                                                    }}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4613,7 +4777,7 @@ function Chat() {
                                     })()}
                                   </div>
 
-                                  {/* Footer Section */}
+                                  {/* Footer Section - Mobile */}
                                   <div className="flex-shrink-0">
                                     {/* Terms and Policy */}
                                     <div className="flex justify-center space-x-2 text-[10px] text-gray-500 mb-3">
@@ -4628,13 +4792,16 @@ function Chat() {
 
                                     {/* Upgrade Plan Button */}
                                     <button 
-                                      onClick={() => router.push('/subscription')}
+                                      onClick={() => {
+                                        router.push('/subscription');
+                                        setShowMobileSidebar(false);
+                                      }}
                                       className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-md py-2.5 font-semibold text-sm hover:from-purple-700 hover:to-cyan-700 transition-colors mb-3 shadow-lg"
                                     >
                                       Upgrade Plan
                                     </button>
 
-                                    {/* User Account - Dropdown Toggle */}
+                                    {/* User Account - Mobile */}
                                     <div className="relative">
                                       <button 
                                         onClick={() => setShowUserDropdown(!showUserDropdown)}
@@ -4663,7 +4830,7 @@ function Chat() {
                                         </svg>
                                       </button>
 
-                                      {/* Dropdown Menu */}
+                                      {/* Mobile User Dropdown Menu */}
                                       {showUserDropdown && (
                                         <>
                                           <div className="absolute bottom-full left-0 mb-1.5 w-full bg-gray-900/95 rounded-md shadow-xl overflow-hidden z-50 border border-gray-700/50 backdrop-blur-sm">
@@ -4672,6 +4839,7 @@ function Chat() {
                                                 onClick={() => {
                                                   setShowSettingsModal(true);
                                                   setShowUserDropdown(false);
+                                                  setShowMobileSidebar(false);
                                                 }}
                                                 className="flex items-center w-full text-left px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-gray-800/50 transition-colors"
                                               >
