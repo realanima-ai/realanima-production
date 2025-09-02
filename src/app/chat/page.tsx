@@ -12,7 +12,6 @@ import { useSearchParams } from 'next/navigation';
                         import BillingSection from '@/components/BillingSection';
                         import ChatSupportBubble from '@/components/ChatSupportBubble';
 import Link from 'next/link';
-import TopicGeneratorButton from '@/components/TopicGeneratorButton';
 
 // Wrap the Chat component in a Suspense boundary to satisfy Next.js requirements
 export default function ChatPage() {
@@ -394,7 +393,7 @@ const CharacterCard = React.memo(function CharacterCard({ character, onClick }: 
                               )}
                             </div>
                           );
-                          };
+                        };
 
                         // Minimalist discover view
                         const DiscoverView = ({ onSelectCharacter, loading }: {
@@ -1050,7 +1049,7 @@ function Chat() {
                             // Check cache first (valid for 10 seconds)
                             const cacheKey = `${user.uid}-${character}`;
                             const cached = historyCache.get(cacheKey);
-                            const now = Date.Date.now();
+                            const now = Date.now();
 
                             if (!forceRefresh && cached && (now - cached.timestamp < 10000)) {
                               console.log('Using cached history for character:', character);
@@ -2040,152 +2039,6 @@ function Chat() {
                           const handleSelectCharacter = (char: string) => {
                             router.push(`/chat?character=${char}`);
                           };
-
-                          // Deduct message credit
-                          const handleDeductMessage = async () => {
-                            if (!user) return false;
-
-                            // Check if user has messages left
-                            if (messagesLeft === null || messagesLeft === 0) {
-                              if (messagesLeft === null) {
-                                // Show a brief message indicating loading
-                                showCustomAlert(
-                                  'Loading',
-                                  'Please wait while we load your message count.',
-                                  { type: 'info' }
-                                );
-                                return false;
-                              }
-                              // If out of messages, prompt to upgrade
-                              setShowCreditModal(true);
-                              return false;
-                            }
-
-                            // Decrement message count locally immediately for perceived speed
-                            setMessagesLeft(prev => (prev ? prev - 1 : 0));
-
-                            try {
-                              const token = await user.getIdToken();
-                              const response = await fetch('/api/user/deduct-message', {
-                                method: 'POST',
-                                headers: {
-                                  'Authorization': `Bearer ${token}`,
-                                  'Content-Type': 'application/json',
-                                },
-                              });
-
-                              if (!response.ok) {
-                                // If deduction failed, revert the local count and show an error
-                                const errorData = await response.json();
-                                console.error('Failed to deduct message:', errorData.error);
-                                setMessagesLeft(prev => (prev !== null ? prev + 1 : 1)); // Revert count
-                                showCustomAlert('Error', errorData.error || 'Failed to deduct message credit. Please try again.', { type: 'error' });
-                                return false;
-                              }
-
-                              // Successfully deducted
-                              return true;
-                            } catch (error) {
-                              console.error('Error deducting message:', error);
-                              setMessagesLeft(prev => (prev !== null ? prev + 1 : 1)); // Revert count on error
-                              showCustomAlert('Error', 'Failed to deduct message credit. Please check your connection and try again.', { type: 'error' });
-                              return false;
-                            }
-                          };
-
-                          // Handle scenario selection from TopicGeneratorButton
-                          const handleScenarioSelect = async (scenario: string) => {
-                            // First, deduct a message credit
-                            const deducted = await handleDeductMessage();
-                            if (!deducted) return; // Stop if message credit deduction failed
-
-                            // Then, send the scenario as a message
-                            const userMessage: Message = { role: 'user', content: `Generate a topic based on: ${scenario}` };
-                            setMessages(prev => [...prev, userMessage]);
-
-                            // Reset input and trigger send message logic
-                            if (inputRef.current) {
-                              inputRef.current.value = '';
-                              inputRef.current.style.height = '46px';
-                              inputRef.current.scrollTop = 0;
-                              inputRef.current.style.overflowY = 'hidden';
-                            }
-                            setInput('');
-                            setIsLoading(true);
-
-                            // Create abort controller for this request
-                            const controller = new AbortController();
-                            setAbortController(controller);
-
-                            try {
-                              if (!user || !character) {
-                                console.error('User or character not found for scenario generation');
-                                setIsLoading(false);
-                                setAbortController(null);
-                                return;
-                              }
-
-                              const token = await user.getIdToken();
-
-                              // Step 1: Get text response from chat API with the scenario context
-                              const response = await fetch(`/api/conversation/${character}/chat`, {
-                                method: 'POST',
-                                headers: {
-                                  'Authorization': `Bearer ${token}`,
-                                  'Content-Type': 'application/json',
-                                },
-                                body: JSON.stringify({
-                                  message: `Generate a topic based on: ${scenario}`,
-                                  sessionId: sessionId
-                                }),
-                                signal: controller.signal
-                              });
-
-                              if (response.ok) {
-                                const data = await response.json();
-                                const aiResponseText = data.response;
-                                const aiMessage: Message = { role: 'assistant', content: aiResponseText };
-
-                                // Update state with the AI response
-                                setMessages(prev => [...prev, aiMessage]);
-                                setMessagesLeft(data.messagesLeft);
-
-                                // Add character to recents if they are newly selected
-                                if (character) {
-                                  addToRecents(character);
-                                }
-                              } else {
-                                // Handle API errors
-                                let errorMessage: Message;
-                                try {
-                                  const errorData = await response.json();
-                                  errorMessage = { role: 'assistant', content: errorData.error || 'Failed to generate topic. Please try again.' };
-                                } catch (parseError) {
-                                  errorMessage = { role: 'assistant', content: 'An error occurred. Please try again.' };
-                                }
-                                setMessages(prev => [...prev, errorMessage]);
-                              }
-                            } catch (error: any) {
-                              // Handle network or abort errors
-                              if (error.name === 'AbortError') {
-                                console.log('Scenario generation request cancelled by user');
-                                const cancelledMessage: Message = { role: 'assistant', content: '✋ Topic generation cancelled by user.' };
-                                setMessages(prev => [...prev, cancelledMessage]);
-                              } else {
-                                console.error('Error generating scenario topic:', error);
-                                const errorMessage: Message = { role: 'assistant', content: 'Failed to generate topic. Please check your connection.' };
-                                setMessages(prev => [...prev, errorMessage]);
-                              }
-                            } finally {
-                              setIsLoading(false);
-                              setAbortController(null);
-                              // Auto-focus the input field after completing the action
-                              setTimeout(() => {
-                                document.getElementById('chat-input-field')?.focus();
-                              }, 100);
-                            }
-                          };
-
 
                           const getInitialMessage = (char: string) => {
                             switch(char) {
@@ -4065,426 +3918,13 @@ function Chat() {
 
                               {/* Mobile Sidebar Toggle */}
                               <button
-                                className="lg:hidden fixed top-4 left-4 z-[100] bg-gray-900/80 backdrop-blur-sm p-2 rounded-lg border border-gray-800/50"
+                                className="lg:hidden fixed top-4 left-4 z-50 bg-gray-900/80 backdrop-blur-sm p-2 rounded-lg border border-gray-800/50"
                                 onClick={() => setShowMobileSidebar(!showMobileSidebar)}
                               >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
                               </button>
-
-                              {/* Mobile Sidebar Overlay */}
-                              {showMobileSidebar && (
-                                <>
-                                  {/* Backdrop */}
-                                  <div 
-                                    className="lg:hidden fixed inset-0 bg-black/50 z-[90]"
-                                    onClick={() => setShowMobileSidebar(false)}
-                                  />
-
-                                  {/* Mobile Sidebar */}
-                                  <div className={`lg:hidden fixed left-0 top-0 h-full w-72 bg-black border-r border-gray-900/50 z-[95] transform transition-transform duration-300 ease-in-out ${
-                                    showMobileSidebar ? 'translate-x-0' : '-translate-x-full'
-                                  }`}>
-                                    <div className="p-4 border-b border-gray-900/50">
-                                      <div className="flex items-center justify-between">
-                                        <h1 
-                                          className="text-lg font-bold text-white cursor-pointer hover:opacity-80 transition-opacity tracking-wide" 
-                                          style={{ fontFamily: 'Shocka Serif', fontWeight: 700 }}
-                                          onClick={() => router.push('/')}
-                                        >
-                                          <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                                            RealAnima AI
-                                          </span>
-                                        </h1>
-                                        <button
-                                          onClick={() => setShowMobileSidebar(false)}
-                                          className="p-2 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
-                                        >
-                                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                          </svg>
-                                        </button>
-                                      </div>
-                                    </div>
-
-                                    <div className="px-4 py-3">
-                                      <div className="flex items-center justify-between">
-                                        <p className="text-sm text-gray-500">
-                                          Messages left: <span className="text-cyan-400 font-medium">
-                                            {messagesLeft === null ? '...' : messagesLeft}
-                                          </span>
-                                        </p>
-                                        <div className="relative group">
-                                          <svg 
-                                            xmlns="http://www.w3.org/2000/svg" 
-                                            className="h-5 w-5 text-gray-500 cursor-pointer" 
-                                            fill="none" 
-                                            viewBox="0 0 24 24" 
-                                            stroke="currentColor"
-                                          >
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                          </svg>
-                                          <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50">
-                                            Your messages reset every day
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-
-                                    <div className="p-3 flex-1 flex flex-col min-h-0">
-                                      {/* Menu Items */}
-                                      <div className="space-y-1 mb-4 flex-shrink-0">
-                                        <div 
-                                          className={`flex items-center p-3 rounded-md transition-colors cursor-pointer ${view === 'discover' ? 'bg-cyan-950/30 text-cyan-400' : 'text-white hover:bg-gray-950/60'}`}
-                                          onClick={() => {
-                                            navigateTo('discover');
-                                            setShowMobileSidebar(false);
-                                          }}
-                                        >
-                                          <Image 
-                                            src={theme === 'light' ? "/icons/discover-light.png" : "/icons/discover-dark.png"}
-                                            alt="Discover" 
-                                            width={32} 
-                                            height={32} 
-                                            className="mr-2.5" 
-                                          />
-                                          <span className="text-base font-medium">Discover</span>
-                                        </div>
-                                      </div>
-
-                                      {/* Search Box */}
-                                      <div className="mb-4 flex-shrink-0">
-                                        <div className="relative">
-                                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                            </svg>
-                                          </div>
-                                          <input 
-                                            type="text" 
-                                            placeholder="Search" 
-                                            value={sidebarSearchQuery}
-                                            onChange={(e) => setSidebarSearchQuery(e.target.value)}
-                                            className="w-full bg-gray-950/50 text-white text-sm rounded-md pl-10 pr-9 py-2.5 border border-gray-800/30 focus:outline-none focus:border-cyan-500/50"
-                                          />
-                                          {sidebarSearchQuery && (
-                                            <button
-                                              onClick={() => setSidebarSearchQuery('')}
-                                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
-                                            >
-                                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                              </svg>
-                                            </button>
-                                          )}
-                                        </div>
-                                      </div>
-
-                                      {/* Recent Conversations - Mobile Version */}
-                                      <div className="flex-1 overflow-y-auto min-h-0 mb-4 pr-1" style={{
-                                        scrollbarWidth: 'none',
-                                        msOverflowStyle: 'none'
-                                      }}>
-                                        {(() => {
-                                          // Filter conversations based on search query
-                                          const filteredConversations = sidebarSearchQuery.trim() 
-                                            ? recentConversations.filter(conv => 
-                                                conv.name.toLowerCase().includes(sidebarSearchQuery.toLowerCase())
-                                              )
-                                            : recentConversations;
-
-                                          // Group the filtered conversations
-                                          const now = new Date();
-                                          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-                                          const yesterday = new Date(today.getTime() - (24 * 60 * 60 * 1000));
-                                          const thisWeekStart = new Date(today.getTime() - (today.getDay() * 24 * 60 * 60 * 1000));
-                                          const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-                                          const grouped: {
-                                            today: RecentConversation[];
-                                            yesterday: RecentConversation[];
-                                            thisWeek: RecentConversation[];
-                                            thisMonth: RecentConversation[];
-                                            older: RecentConversation[];
-                                          } = {
-                                            today: [],
-                                            yesterday: [],
-                                            thisWeek: [],
-                                            thisMonth: [],
-                                            older: []
-                                          };
-
-                                          filteredConversations.forEach(conv => {
-                                            const interactionDate = new Date(conv.lastInteraction);
-                                            const interactionDateOnly = new Date(interactionDate.getFullYear(), interactionDate.getMonth(), interactionDate.getDate());
-
-                                            if (interactionDateOnly.getTime() === today.getTime()) {
-                                              grouped.today.push(conv);
-                                            } else if (interactionDateOnly.getTime() === yesterday.getTime()) {
-                                              grouped.yesterday.push(conv);
-                                            } else if (interactionDate >= thisWeekStart && interactionDate < yesterday) {
-                                              grouped.thisWeek.push(conv);
-                                            } else if (interactionDate >= thisMonth && interactionDate < thisWeekStart) {
-                                              grouped.thisMonth.push(conv);
-                                            } else {
-                                              grouped.older.push(conv);
-                                            }
-                                          });
-
-                                          const hasAnyConversations = grouped.today.length > 0 || grouped.yesterday.length > 0 || 
-                                            grouped.thisWeek.length > 0 || grouped.thisMonth.length > 0 || grouped.older.length > 0;
-
-                                          if (!hasAnyConversations) {
-                                            if (sidebarSearchQuery.trim()) {
-                                              // Show "no search results" message
-                                              return (
-                                                <div className="flex flex-col items-center justify-center py-8 px-4">
-                                                  <div className="w-12 h-12 rounded-full bg-gray-800/50 flex items-center justify-center mb-3">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                    </svg>
-                                                  </div>
-                                                  <p className="text-gray-500 text-sm text-center mb-1">No characters found</p>
-                                                  <p className="text-gray-600 text-xs text-center">Try a different search term</p>
-                                                </div>
-                                              );
-                                            } else {
-                                              // Show "no conversations" message
-                                              return (
-                                                <div className="flex flex-col items-center justify-center py-8 px-4">
-                                                  <div className="w-12 h-12 rounded-full bg-gray-800/50 flex items-center justify-center mb-3">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                                    </svg>
-                                                  </div>
-                                                  <p className="text-gray-500 text-sm text-center mb-1">No recent conversations</p>
-                                                  <p className="text-gray-600 text-xs text-center">Start chatting to see your recent characters here</p>
-                                                </div>
-                                              );
-                                            }
-                                          }
-
-                                          return (
-                                            <div className="space-y-3">
-                                              {sidebarSearchQuery.trim() && (
-                                                <div className="mb-3">
-                                                  <p className="text-xs text-gray-400">
-                                                    {filteredConversations.length} result{filteredConversations.length !== 1 ? 's' : ''} for "{sidebarSearchQuery}"
-                                                  </p>
-                                                </div>
-                                              )}
-
-                                              {grouped.today.length > 0 && (
-                                                <div>
-                                                  <h3 className="text-xs text-gray-500 mb-1">
-                                                    {sidebarSearchQuery.trim() ? 'Found Today' : 'Today'}
-                                                  </h3>
-                                                  <div className="space-y-1">
-                                                    {grouped.today.map((conv) => (
-                                                      <RecentConversationItem
-                                                        key={conv.id}
-                                                        conversation={conv}
-                                                        onClick={(id) => {
-                                                          handleSelectCharacter(id);
-                                                          setShowMobileSidebar(false);
-                                                        }}
-                                                        onDelete={removeFromRecents}
-                                                        currentCharacter={character}
-                                                      />
-                                                    ))}
-                                                  </div>
-                                                </div>
-                                              )}
-
-                                              {grouped.yesterday.length > 0 && (
-                                                <div>
-                                                  <h3 className="text-xs text-gray-500 mb-1">
-                                                    {sidebarSearchQuery.trim() ? 'Found Yesterday' : 'Yesterday'}
-                                                  </h3>
-                                                  <div className="space-y-1">
-                                                    {grouped.yesterday.map((conv) => (
-                                                      <RecentConversationItem
-                                                        key={conv.id}
-                                                        conversation={conv}
-                                                        onClick={(id) => {
-                                                          handleSelectCharacter(id);
-                                                          setShowMobileSidebar(false);
-                                                        }}
-                                                        onDelete={removeFromRecents}
-                                                        currentCharacter={character}
-                                                      />
-                                                    ))}
-                                                  </div>
-                                                </div>
-                                              )}
-
-                                              {grouped.thisWeek.length > 0 && (
-                                                <div>
-                                                  <h3 className="text-xs text-gray-500 mb-1">
-                                                    {sidebarSearchQuery.trim() ? 'Found This Week' : 'This Week'}
-                                                  </h3>
-                                                  <div className="space-y-1">
-                                                    {grouped.thisWeek.map((conv) => (
-                                                      <RecentConversationItem
-                                                        key={conv.id}
-                                                        conversation={conv}
-                                                        onClick={(id) => {
-                                                          handleSelectCharacter(id);
-                                                          setShowMobileSidebar(false);
-                                                        }}
-                                                        onDelete={removeFromRecents}
-                                                        currentCharacter={character}
-                                                      />
-                                                    ))}
-                                                  </div>
-                                                </div>
-                                              )}
-
-                                              {grouped.thisMonth.length > 0 && (
-                                                <div>
-                                                  <h3 className="text-xs text-gray-500 mb-1">
-                                                    {sidebarSearchQuery.trim() ? 'Found This Month' : 'This Month'}
-                                                  </h3>
-                                                  <div className="space-y-1">
-                                                    {grouped.thisMonth.map((conv) => (
-                                                      <RecentConversationItem
-                                                        key={conv.id}
-                                                        conversation={conv}
-                                                        onClick={(id) => {
-                                                          handleSelectCharacter(id);
-                                                          setShowMobileSidebar(false);
-                                                        }}
-                                                        onDelete={removeFromRecents}
-                                                        currentCharacter={character}
-                                                      />
-                                                    ))}
-                                                  </div>
-                                                </div>
-                                              )}
-
-                                              {grouped.older.length > 0 && (
-                                                <div>
-                                                  <h3 className="text-xs text-gray-500 mb-1">
-                                                    {sidebarSearchQuery.trim() ? 'Found Earlier' : 'A While Ago'}
-                                                  </h3>
-                                                  <div className="space-y-1">
-                                                    {grouped.older.map((conv) => (
-                                                      <RecentConversationItem
-                                                        key={conv.id}
-                                                        conversation={conv}
-                                                        onClick={(id) => {
-                                                          handleSelectCharacter(id);
-                                                          setShowMobileSidebar(false);
-                                                        }}
-                                                        onDelete={removeFromRecents}
-                                                        currentCharacter={character}
-                                                      />
-                                                    ))}
-                                                  </div>
-                                                </div>
-                                              )}
-                                            </div>
-                                          );
-                                        })()}
-                                      </div>
-
-                                      {/* Footer Section - Mobile */}
-                                      <div className="flex-shrink-0">
-                                        {/* Terms and Policy */}
-                                        <div className="flex justify-center space-x-2 text-[10px] text-gray-500 mb-3">
-                                          <Link href="/terms" className="hover:text-cyan-400 transition-colors cursor-pointer">
-                                            Terms
-                                          </Link>
-                                          <span>•</span>
-                                          <Link href="/privacy" className="hover:text-cyan-400 transition-colors cursor-pointer">
-                                            Privacy
-                                          </Link>
-                                        </div>
-
-                                        {/* Upgrade Plan Button */}
-                                        <button 
-                                          onClick={() => {
-                                            router.push('/subscription');
-                                            setShowMobileSidebar(false);
-                                          }}
-                                          className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-md py-2.5 font-semibold text-sm hover:from-purple-700 hover:to-cyan-700 transition-colors mb-3 shadow-lg"
-                                        >
-                                          Upgrade Plan
-                                        </button>
-
-                                        {/* User Account - Mobile */}
-                                        <div className="relative">
-                                          <button 
-                                            onClick={() => setShowUserDropdown(!showUserDropdown)}
-                                            className="flex items-center justify-between p-1.5 rounded-md cursor-pointer hover:bg-gray-950/60 transition-colors w-full"
-                                          >
-                                            <div className="flex items-center">
-                                              {user?.photoURL ? (
-                                                <Image 
-                                                  src={user.photoURL} 
-                                                  alt="User" 
-                                                  width={24} 
-                                                  height={24} 
-                                                  className="rounded-full"
-                                                />
-                                              ) : (
-                                                <div className="w-6 h-6 rounded-full bg-cyan-600 flex items-center justify-center text-white font-medium text-xs">
-                                                  {user?.displayName?.[0] || 'U'}
-                                                </div>
-                                              )}
-                                              <span className="ml-2 text-xs text-white truncate max-w-[140px]">
-                                                {user?.displayName || 'User'}
-                                              </span>
-                                            </div>
-                                            <svg xmlns="http://www.w3.org/2000/svg" className={`h-3 w-3 text-gray-400 transition-transform ${showUserDropdown ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor">
-                                              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                                            </svg>
-                                          </button>
-
-                                          {/* Mobile User Dropdown Menu */}
-                                          {showUserDropdown && (
-                                            <>
-                                              <div className="absolute bottom-full left-0 mb-1.5 w-full bg-gray-900/95 rounded-md shadow-xl overflow-hidden z-50 border border-gray-700/50 backdrop-blur-sm">
-                                                <div className="py-1">
-                                                  <button 
-                                                    onClick={() => {
-                                                      setShowSettingsModal(true);
-                                                      setShowUserDropdown(false);
-                                                      setShowMobileSidebar(false);
-                                                    }}
-                                                    className="flex items-center w-full text-left px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-gray-800/50 transition-colors"
-                                                  >
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.065-2.573c.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.066z" />
-                                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    </svg>
-                                                    Settings
-                                                  </button>
-                                                  <button 
-                                                    onClick={handleSignOut}
-                                                    className="flex items-center w-full text-left px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-gray-800/50 transition-colors"
-                                                  >
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                                    </svg>
-                                                    Logout
-                                                  </button>
-                                                </div>
-                                              </div>
-                                              {/* Click outside overlay */}
-                                              <div 
-                                                className="fixed inset-0 z-40"
-                                                onClick={() => setShowUserDropdown(false)}
-                                              />
-                                            </>
-                                          )}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
 
                               {/* Left Sidebar - Minimalist */}
                               <div className="w-72 border-r border-gray-900/50 flex-col bg-black hidden lg:flex">
@@ -4674,10 +4114,7 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={(id) => {
-                                                      handleSelectCharacter(id);
-                                                      setShowMobileSidebar(false);
-                                                    }}
+                                                    onClick={handleSelectCharacter}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4696,10 +4133,7 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={(id) => {
-                                                      handleSelectCharacter(id);
-                                                      setShowMobileSidebar(false);
-                                                    }}
+                                                    onClick={handleSelectCharacter}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4718,10 +4152,7 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={(id) => {
-                                                      handleSelectCharacter(id);
-                                                      setShowMobileSidebar(false);
-                                                    }}
+                                                    onClick={handleSelectCharacter}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4740,10 +4171,7 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={(id) => {
-                                                      handleSelectCharacter(id);
-                                                      setShowMobileSidebar(false);
-                                                    }}
+                                                    onClick={handleSelectCharacter}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4762,10 +4190,7 @@ function Chat() {
                                                   <RecentConversationItem
                                                     key={conv.id}
                                                     conversation={conv}
-                                                    onClick={(id) => {
-                                                      handleSelectCharacter(id);
-                                                      setShowMobileSidebar(false);
-                                                    }}
+                                                    onClick={handleSelectCharacter}
                                                     onDelete={removeFromRecents}
                                                     currentCharacter={character}
                                                   />
@@ -4778,7 +4203,7 @@ function Chat() {
                                     })()}
                                   </div>
 
-                                  {/* Footer Section - Mobile */}
+                                  {/* Footer Section */}
                                   <div className="flex-shrink-0">
                                     {/* Terms and Policy */}
                                     <div className="flex justify-center space-x-2 text-[10px] text-gray-500 mb-3">
@@ -4793,16 +4218,13 @@ function Chat() {
 
                                     {/* Upgrade Plan Button */}
                                     <button 
-                                      onClick={() => {
-                                        router.push('/subscription');
-                                        setShowMobileSidebar(false);
-                                      }}
+                                      onClick={() => router.push('/subscription')}
                                       className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-md py-2.5 font-semibold text-sm hover:from-purple-700 hover:to-cyan-700 transition-colors mb-3 shadow-lg"
                                     >
                                       Upgrade Plan
                                     </button>
 
-                                    {/* User Account - Mobile */}
+                                    {/* User Account - Dropdown Toggle */}
                                     <div className="relative">
                                       <button 
                                         onClick={() => setShowUserDropdown(!showUserDropdown)}
@@ -4831,7 +4253,7 @@ function Chat() {
                                         </svg>
                                       </button>
 
-                                      {/* Mobile User Dropdown Menu */}
+                                      {/* Dropdown Menu */}
                                       {showUserDropdown && (
                                         <>
                                           <div className="absolute bottom-full left-0 mb-1.5 w-full bg-gray-900/95 rounded-md shadow-xl overflow-hidden z-50 border border-gray-700/50 backdrop-blur-sm">
@@ -4840,7 +4262,6 @@ function Chat() {
                                                 onClick={() => {
                                                   setShowSettingsModal(true);
                                                   setShowUserDropdown(false);
-                                                  setShowMobileSidebar(false);
                                                 }}
                                                 className="flex items-center w-full text-left px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-gray-800/50 transition-colors"
                                               >
