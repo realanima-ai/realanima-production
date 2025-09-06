@@ -18,6 +18,13 @@ export default function Home() {
     e.preventDefault();
     if (!email.trim()) return;
     
+    // Client-side email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      alert('Please enter a valid email address');
+      return;
+    }
+    
     setIsSubmitting(true);
     try {
       const response = await fetch('/api/waitlist', {
@@ -34,9 +41,17 @@ export default function Home() {
       } else {
         const errorData = await response.json();
         console.error('Failed to submit email:', errorData.error);
-        // Still show success to user for better UX, even if email was already registered
-        setSubmitted(true);
-        setEmail('');
+        
+        // Show specific error messages to user
+        if (errorData.error === 'Invalid email format') {
+          alert('Please enter a valid email address');
+        } else if (errorData.error === 'Email already registered') {
+          // Show success for already registered emails
+          setSubmitted(true);
+          setEmail('');
+        } else {
+          alert('Failed to join waitlist. Please try again.');
+        }
       }
     } catch (error) {
       console.error('Error submitting email:', error);
