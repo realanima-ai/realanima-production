@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
-import SplashCursor from '@/components/SplashCursor';
 import { useAuth } from './AuthProvider';
 
 export default function Home() {
@@ -28,8 +27,6 @@ export default function Home() {
   };
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
-      {/* Fluid Cursor Effect */}
-      <SplashCursor />
       {/* Header Navigation */}
       <header className="absolute top-0 left-0 right-0 z-50 py-4">
         <div className="container mx-auto px-4">
@@ -51,38 +48,6 @@ export default function Home() {
               <a href="#faq" className="text-gray-300 hover:text-orange-400 transition-colors text-sm">FAQ</a>
             </nav>
 
-            <div className="flex space-x-3 min-w-[160px] justify-end">
-              {loading ? (
-                // Reserve space during loading to prevent layout shift
-                <div className="flex space-x-3">
-                  <div className="w-[68px] h-[40px]"></div>
-                  <div className="w-[76px] h-[40px]"></div>
-                </div>
-              ) : user ? (
-                <Button 
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0"
-                  onClick={() => router.push('/chat')}
-                >
-                  Dashboard
-                </Button>
-              ) : (
-                <>
-                  <Button 
-                    variant="ghost" 
-                    className="text-gray-300 hover:text-white border border-gray-800 hover:bg-gray-900"
-                    onClick={() => router.push('/auth/signin')}
-                  >
-                    Sign In
-                  </Button>
-                  <Button 
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0"
-                    onClick={() => router.push('/auth/signup')}
-                  >
-                    Sign Up
-                  </Button>
-                </>
-              )}
-            </div>
           </div>
         </div>
       </header>
