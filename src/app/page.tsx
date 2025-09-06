@@ -195,12 +195,12 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
             {/* Free Plan */}
-            <Card className="relative border transition-all duration-300 hover:scale-[1.02] flex flex-col h-full rounded-2xl overflow-hidden bg-gray-900/30 border-gray-700/30 shadow-lg">
-              <CardHeader className="text-center pb-6 pt-8 relative z-10">
-                <CardTitle className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Shocka Serif, serif' }}>Free</CardTitle>
+            <Card className="relative border transition-all duration-300 hover:scale-[1.02] flex flex-col h-full rounded-2xl overflow-hidden bg-gray-900/30 border-gray-700/30 shadow-lg sm:col-span-2 lg:col-span-1">
+              <CardHeader className="text-center pb-4 sm:pb-6 pt-6 sm:pt-8 relative z-10">
+                <CardTitle className="text-xl sm:text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Shocka Serif, serif' }}>Free</CardTitle>
                 <CardDescription className="text-gray-400 text-sm">Get started with basic access</CardDescription>
-                <div className="mt-8">
-                  <span className="text-4xl font-bold text-white" style={{ fontFamily: 'Shocka Serif, serif' }}>
+                <div className="mt-4 sm:mt-6 md:mt-8">
+                  <span className="text-3xl sm:text-4xl font-bold text-white" style={{ fontFamily: 'Shocka Serif, serif' }}>
                     $0
                   </span>
                   <span className="text-gray-500 text-base">/month</span>
@@ -280,7 +280,7 @@ export default function Home() {
                 </ul>
               </CardContent>
 
-              <CardFooter className="px-6 pb-6 mt-auto relative z-10">
+              <CardFooter className="px-4 sm:px-6 pb-4 sm:pb-6 mt-auto relative z-10">
                 {submitted ? (
                   <div className="w-full">
                     <div className="text-green-400 text-sm font-medium mb-1">🌟 You're in!</div>
@@ -293,13 +293,13 @@ export default function Home() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email address"
-                      className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 mb-3 text-sm"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 mb-3 text-sm"
                       required
                       disabled={isSubmitting}
                     />
                     <Button 
                       type="submit"
-                      className="w-full bg-gray-600 hover:bg-gray-700 text-white font-medium py-3 text-sm rounded-lg transition-all duration-200"
+                      className="w-full bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 sm:py-3 text-sm rounded-lg transition-all duration-200"
                       style={{ fontFamily: 'Shocka Serif, serif' }}
                       disabled={isSubmitting || !email.trim()}
                     >
@@ -402,10 +402,10 @@ export default function Home() {
                 </ul>
               </CardContent>
 
-              <CardFooter className="px-6 pb-6 mt-auto relative z-10">
+              <CardFooter className="px-4 sm:px-6 pb-4 sm:pb-6 mt-auto relative z-10">
                 <Button
                   disabled
-                  className="w-full bg-gray-600 text-white font-medium py-3 text-sm rounded-lg cursor-not-allowed opacity-75"
+                  className="w-full bg-gray-600 text-white font-medium py-2 sm:py-3 text-sm rounded-lg cursor-not-allowed opacity-75"
                   style={{ fontFamily: 'Shocka Serif, serif' }}
                 >
                   Coming Soon
@@ -499,10 +499,10 @@ export default function Home() {
                 </ul>
               </CardContent>
 
-              <CardFooter className="px-6 pb-6 mt-auto relative z-10">
+              <CardFooter className="px-4 sm:px-6 pb-4 sm:pb-6 mt-auto relative z-10">
                 <Button
                   disabled
-                  className="w-full bg-gray-600 text-white font-medium py-3 text-sm rounded-lg cursor-not-allowed opacity-75"
+                  className="w-full bg-gray-600 text-white font-medium py-2 sm:py-3 text-sm rounded-lg cursor-not-allowed opacity-75"
                   style={{ fontFamily: 'Shocka Serif, serif' }}
                 >
                   Coming Soon
