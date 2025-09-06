@@ -127,7 +127,7 @@ export default function Home() {
               <p className="text-xs sm:text-sm text-gray-400 mt-3">Be first to experience anime AI characters • Get early access</p>
             </div>
 
-            <div className="w-full md:w-1/2 relative h-[400px] sm:h-[500px] md:h-[700px] lg:h-[800px] xl:h-[900px] mx-auto animate-float mt-[-30px] sm:mt-[-40px] md:mt-[-60px] mb-[-60px] sm:mb-[-100px] md:mb-[-180px]" style={{ zIndex: 0 }}>
+            <div className="hidden md:block w-full md:w-1/2 relative h-[700px] lg:h-[800px] xl:h-[900px] mx-auto animate-float mt-[-60px] mb-[-180px]" style={{ zIndex: 0 }}>
               {/* Main character image with balanced position */}
               <Image
                 src="/image.png"
@@ -136,6 +136,7 @@ export default function Home() {
                 style={{ objectFit: 'contain' }}
                 className="drop-shadow-[0_0_25px_rgba(79,70,229,0.4)]"
                 priority
+                sizes="50vw"
               />
             </div>
           </div>
