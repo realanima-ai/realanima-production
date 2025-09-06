@@ -143,16 +143,16 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-32 relative bg-black" style={{ zIndex: 20 }}>
-        <div className="container mx-auto px-4 relative z-50">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-20" style={{ fontFamily: 'Shocka Serif, serif' }}>
+      <section id="features" className="py-16 sm:py-20 md:py-32 relative bg-black" style={{ zIndex: 20 }}>
+        <div className="container mx-auto px-4 sm:px-6 relative z-50">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-12 sm:mb-16 md:mb-20" style={{ fontFamily: 'Shocka Serif, serif' }}>
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">What Makes RealAnima Special?</span>
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
-            <Card className="bg-gray-900/50 border border-gray-700/30 text-white overflow-hidden hover:translate-y-[-5px] transition-all duration-300 p-2 backdrop-blur-sm">
-              <CardHeader className="pb-2 pt-6">
-                <CardTitle className="text-blue-400 text-xl">Voice Conversations</CardTitle>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 md:gap-10 max-w-6xl mx-auto">
+            <Card className="bg-gray-900/50 border border-gray-700/30 text-white overflow-hidden hover:translate-y-[-5px] transition-all duration-300 p-3 sm:p-4 backdrop-blur-sm">
+              <CardHeader className="pb-3 pt-4 sm:pt-6">
+                <CardTitle className="text-blue-400 text-lg sm:text-xl">Voice Conversations</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-300 text-sm leading-relaxed">
@@ -161,9 +161,9 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            <Card className="bg-gray-900/50 border border-gray-700/30 text-white overflow-hidden hover:translate-y-[-5px] transition-all duration-300 p-2 backdrop-blur-sm">
-              <CardHeader className="pb-2 pt-6">
-                <CardTitle className="text-purple-400 text-xl">True Personalities</CardTitle>
+            <Card className="bg-gray-900/50 border border-gray-700/30 text-white overflow-hidden hover:translate-y-[-5px] transition-all duration-300 p-3 sm:p-4 backdrop-blur-sm">
+              <CardHeader className="pb-3 pt-4 sm:pt-6">
+                <CardTitle className="text-purple-400 text-lg sm:text-xl">True Personalities</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-300 text-sm leading-relaxed">
@@ -172,9 +172,9 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            <Card className="bg-gray-900/50 border border-gray-700/30 text-white overflow-hidden hover:translate-y-[-5px] transition-all duration-300 p-2 backdrop-blur-sm">
-              <CardHeader className="pb-2 pt-6">
-                <CardTitle className="text-cyan-400 text-xl">Popular Characters</CardTitle>
+            <Card className="bg-gray-900/50 border border-gray-700/30 text-white overflow-hidden hover:translate-y-[-5px] transition-all duration-300 p-3 sm:p-4 backdrop-blur-sm sm:col-span-2 lg:col-span-1">
+              <CardHeader className="pb-3 pt-4 sm:pt-6">
+                <CardTitle className="text-cyan-400 text-lg sm:text-xl">Popular Characters</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-300 text-sm leading-relaxed">
@@ -187,13 +187,13 @@ export default function Home() {
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="py-32 relative bg-black" style={{ zIndex: 20 }}>
-        <div className="container mx-auto px-4 relative z-50">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-20" style={{ fontFamily: 'Shocka Serif, serif' }}>
+      <section id="pricing" className="py-16 sm:py-20 md:py-32 relative bg-black" style={{ zIndex: 20 }}>
+        <div className="container mx-auto px-4 sm:px-6 relative z-50">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-12 sm:mb-16 md:mb-20" style={{ fontFamily: 'Shocka Serif, serif' }}>
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">Simple Pricing for Everyone</span>
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
             {/* Free Plan */}
             <Card className="relative border transition-all duration-300 hover:scale-[1.02] flex flex-col h-full rounded-2xl overflow-hidden bg-gray-900/30 border-gray-700/30 shadow-lg">
               <CardHeader className="text-center pb-6 pt-8 relative z-10">
