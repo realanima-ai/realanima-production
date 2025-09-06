@@ -91,7 +91,7 @@ export default function Home() {
             <div className="w-full md:w-1/2 mb-8 md:mb-0 space-y-6 sm:space-y-8 text-center md:text-left">
               {/* Clean minimalist heading */}
               <div className="space-y-6">
-                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl xl:text-9xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
                   Experience
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
@@ -101,7 +101,7 @@ export default function Home() {
                   Like Never Before
                 </h1>
                 
-                <p className="text-base sm:text-lg text-gray-300 leading-relaxed max-w-lg mx-auto md:mx-0">
+                <p className="text-sm sm:text-base text-gray-400 leading-relaxed max-w-md mx-auto md:mx-0 font-light">
                   Unleash your imagination. Step into their world, chat, hear their voices, and create your own anime story.
                 </p>
               </div>
@@ -138,8 +138,8 @@ export default function Home() {
                 )}
               </div>
               
-              <p className="text-sm text-gray-400 mt-6 text-center md:text-left">
-                🚀 Be first to experience anime AI characters • Get early access
+              <p className="text-xs text-gray-500 mt-6 text-center md:text-left font-light">
+                Be first to experience anime AI characters • Get early access
               </p>
             </div>
 
