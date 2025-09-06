@@ -383,11 +383,11 @@ export default function Home() {
 
               <CardFooter className="px-6 pb-6 mt-auto relative z-10">
                 <Button
-                  onClick={() => router.push('/subscription')}
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 text-sm rounded-lg transition-all duration-200"
+                  disabled
+                  className="w-full bg-gray-600 text-white font-medium py-3 text-sm rounded-lg cursor-not-allowed opacity-75"
                   style={{ fontFamily: 'Shocka Serif, serif' }}
                 >
-                  Subscribe Now
+                  Coming Soon
                 </Button>
               </CardFooter>
             </Card>
@@ -480,11 +480,11 @@ export default function Home() {
 
               <CardFooter className="px-6 pb-6 mt-auto relative z-10">
                 <Button
-                  onClick={() => router.push('/subscription')}
-                  className="w-full bg-gray-600 hover:bg-gray-700 text-white font-medium py-3 text-sm rounded-lg transition-all duration-200"
+                  disabled
+                  className="w-full bg-gray-600 text-white font-medium py-3 text-sm rounded-lg cursor-not-allowed opacity-75"
                   style={{ fontFamily: 'Shocka Serif, serif' }}
                 >
-                  Subscribe Now
+                  Coming Soon
                 </Button>
               </CardFooter>
             </Card>
@@ -502,48 +502,44 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             <Card className="bg-gray-900/40 border border-gray-700/30 text-white hover:border-blue-500/30 transition-colors duration-300 p-2 backdrop-blur-sm">
               <CardHeader className="pb-2 pt-6">
-                <CardTitle className="text-blue-400 text-xl">How does RealAnima AI work?</CardTitle>
+                <CardTitle className="text-blue-400 text-xl">When will RealAnima AI launch?</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-300 text-sm leading-relaxed">
-                  RealAnima AI uses advanced AI technology to create realistic conversations with anime characters. 
-                  Our system combines natural language processing with voice synthesis to deliver authentic character interactions.
+                  We're working hard to bring you the best anime AI experience. Join our waitlist to be notified the moment we launch and get early access.
                 </p>
               </CardContent>
             </Card>
 
             <Card className="bg-gray-900/40 border border-gray-700/30 text-white hover:border-purple-500/30 transition-colors duration-300 p-2 backdrop-blur-sm">
               <CardHeader className="pb-2 pt-6">
-                <CardTitle className="text-purple-400 text-xl">Can I use RealAnima AI on mobile devices?</CardTitle>
+                <CardTitle className="text-purple-400 text-xl">What will RealAnima AI offer?</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-300 text-sm leading-relaxed">
-                  Yes! You can access RealAnima AI on smartphones, tablets, and computers. 
-                  Simply use your web browser to enhance your experience.
+                  Experience authentic conversations with anime characters featuring voice responses, true personalities, and access to popular characters from your favorite series.
                 </p>
               </CardContent>
             </Card>
 
             <Card className="bg-gray-900/40 border border-gray-700/30 text-white hover:border-cyan-500/30 transition-colors duration-300 p-2 backdrop-blur-sm">
               <CardHeader className="pb-2 pt-6">
-                <CardTitle className="text-cyan-400 text-xl">How many characters are available?</CardTitle>
+                <CardTitle className="text-cyan-400 text-xl">How do I get early access?</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-300 text-sm leading-relaxed">
-                  We currently offer a growing library of popular anime characters, with new additions regularly. 
-                  All users get access to our character roster, with premium subscribers getting enhanced features.
+                  Simply join our waitlist with your email address. You'll be among the first to know when we launch and get priority access to RealAnima AI.
                 </p>
               </CardContent>
             </Card>
 
             <Card className="bg-gray-900/40 border border-gray-700/30 text-white hover:border-pink-500/30 transition-colors duration-300 p-2 backdrop-blur-sm">
               <CardHeader className="pb-2 pt-6">
-                <CardTitle className="text-pink-400 text-xl">Can I cancel my subscription anytime?</CardTitle>
+                <CardTitle className="text-pink-400 text-xl">Is joining the waitlist free?</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-300 text-sm leading-relaxed">
-                  Absolutely! You can cancel your subscription at any time from your account settings. 
-                  Your access will continue until the end of your current billing period.
+                  Yes! Joining our waitlist is completely free. You'll get notified when we launch and may receive special early access perks.
                 </p>
               </CardContent>
             </Card>
@@ -559,38 +555,37 @@ export default function Home() {
         </div>
 
         <div className="container mx-auto px-4 text-center relative z-10 max-w-4xl">
-          {!loading && user ? (
-            <>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ fontFamily: 'Shocka Serif, serif' }}>
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-blue-400">Welcome Back!</span>
-              </h2>
-              <p className="text-lg text-gray-400 max-w-3xl mx-auto mb-10">
-                Your anime characters are waiting for you. Continue your conversations or discover new personalities.
-              </p>
+          <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ fontFamily: 'Shocka Serif, serif' }}>
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">Be Among the First!</span>
+          </h2>
+          <p className="text-lg text-gray-400 max-w-3xl mx-auto mb-10">
+            Join our waitlist to get early access to RealAnima AI and be notified the moment we launch.
+          </p>
+          {submitted ? (
+            <div className="text-center">
+              <div className="text-green-400 text-xl font-medium mb-2">Thank you for joining!</div>
+              <p className="text-gray-400">We'll notify you when RealAnima AI is ready.</p>
+            </div>
+          ) : (
+            <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="flex-1 px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                required
+                disabled={isSubmitting}
+              />
               <Button 
+                type="submit"
                 size="lg" 
-                className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white border-0 px-8 py-6 text-lg"
-                onClick={() => router.push('/chat')}
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 px-8 py-3 whitespace-nowrap"
+                disabled={isSubmitting || !email.trim()}
               >
-                Continue Chatting
+                {isSubmitting ? 'Joining...' : 'Join Waitlist'}
               </Button>
-            </>
-          ) : !loading && (
-            <>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ fontFamily: 'Shocka Serif, serif' }}>
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">Ready to Start Talking?</span>
-              </h2>
-              <p className="text-lg text-gray-400 max-w-3xl mx-auto mb-10">
-                Join thousands of anime fans already having meaningful conversations with their favorite characters.
-              </p>
-              <Button 
-                size="lg" 
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 px-8 py-6 text-lg"
-                onClick={() => router.push('/auth/signup')}
-              >
-                Create Your Account
-              </Button>
-            </>
+            </form>
           )}
         </div>
       </section>
