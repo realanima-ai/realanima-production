@@ -19,11 +19,32 @@ export default function Home() {
     if (!email.trim()) return;
     
     setIsSubmitting(true);
-    // Here you would typically send the email to your backend
-    // For now, we'll just simulate a submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setSubmitted(true);
-    setIsSubmitting(false);
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+        setEmail('');
+      } else {
+        const errorData = await response.json();
+        console.error('Failed to submit email:', errorData.error);
+        // Still show success to user for better UX, even if email was already registered
+        setSubmitted(true);
+        setEmail('');
+      }
+    } catch (error) {
+      console.error('Error submitting email:', error);
+      // Show error to user or handle gracefully
+      alert('Failed to join waitlist. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
