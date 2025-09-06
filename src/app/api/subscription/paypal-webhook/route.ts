@@ -95,10 +95,9 @@ async function handlePaymentCompleted(webhookData: any) {
     // ... existing code ...
     const lastChargedAt = subscriptionDetails.billing_info?.last_payment?.time || new Date().toISOString();
 
-    console.log('🕐 Billing date from PayPal:', {
-      nextBillingDate,
-      lastChargedAt,
-      planId: userData.subscription?.planId
+    console.log('🕐 Subscription details:', {
+      planId: userData.subscription?.planId,
+      status: userData.subscription?.status
     });
 
     // Reset credits based on plan
@@ -108,6 +107,9 @@ async function handlePaymentCompleted(webhookData: any) {
     } else if (userData.subscription?.planId === 'ultimate') {
       newCredits = 500;
     }
+
+    // Calculate next billing date from subscription details
+    const nextBillingDate = subscriptionDetails.billing_info?.next_billing_time || null;
 
     // Update user data
     await adminDb.collection('users').doc(userId).update({
@@ -252,30 +254,3 @@ async function handlePaymentFailed(webhookData: any) {
     console.error('❌ Error processing payment failed:', errorDetails);
   }
 }
-
-    // Improved fallback for nextBillingDate
-    let nextBillingDate = subscriptionDetails.billing_info?.next_billing_time;
-    if (!nextBillingDate) {
-      const cycle = subscriptionDetails.billing_info?.cycle_executions?.[0];
-      const interval = cycle?.tenure_type || 'MONTH';  // Default to MONTH for safety
-      const cycles = cycle?.cycles || 1;
-      const lastPaymentTime = new Date(lastChargedAt);
-
-      if (interval === 'DAY') {
-        nextBillingDate = new Date(lastPaymentTime.getTime() + 24 * 60 * 60 * 1000 * cycles).toISOString();
-      } else if (interval === 'MONTH') {
-        const nextMonth = new Date(lastPaymentTime);
-        nextMonth.setDate(1);
-        nextMonth.setMonth(nextMonth.getMonth() + cycles);
-        const lastDay = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
-        nextMonth.setDate(Math.min(lastPaymentTime.getDate(), lastDay));
-        nextBillingDate = nextMonth.toISOString();
-      } else if (interval === 'YEAR') {
-        const nextYear = new Date(lastPaymentTime);
-        nextYear.setFullYear(nextYear.getFullYear() + cycles);
-        nextBillingDate = nextYear.toISOString();
-      } else {
-        nextBillingDate = new Date(lastPaymentTime.getTime() + 24 * 60 * 60 * 1000).toISOString(); // Default fallback
-      }
-      console.warn(`⚠️ Using calculated fallback for nextBillingDate: ${nextBillingDate}`);
-    }

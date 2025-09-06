@@ -211,13 +211,15 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
               {subscription.status === 'cancelled' || subscription.cancelledAt ? 'Access until:' : 'Next billing:'} {(() => {
                 try {
                   // Use PayPal's billing date exactly as provided - NO CONVERSION
-                  let date;
+                  let date: Date;
                   if (typeof subscription.nextBillingDate === 'string') {
                     date = new Date(subscription.nextBillingDate);
-                  } else if (subscription.nextBillingDate?.seconds) {
-                    date = new Date(subscription.nextBillingDate.seconds * 1000);
+                  } else if (subscription.nextBillingDate && typeof subscription.nextBillingDate === 'object' && 'seconds' in subscription.nextBillingDate) {
+                    date = new Date((subscription.nextBillingDate as any).seconds * 1000);
+                  } else if (subscription.nextBillingDate) {
+                    date = new Date(subscription.nextBillingDate as any);
                   } else {
-                    date = new Date(subscription.nextBillingDate);
+                    return 'No billing date available';
                   }
 
                   if (isNaN(date.getTime())) {
@@ -238,15 +240,17 @@ const BillingSection: React.FC<BillingSectionProps> = ({ user, currentUserPlan, 
                 <p>Last charged: {(() => {
                   try {
                     // Use PayPal's last charged date exactly as provided - NO CONVERSION
-                    let date;
+                    let date: Date;
                     if (typeof subscription.lastChargedAt === 'string') {
                       date = new Date(subscription.lastChargedAt);
-                    } else if (subscription.lastChargedAt?.seconds) {
-                      date = new Date(subscription.lastChargedAt.seconds * 1000);
-                    } else if (subscription.lastChargedAt?._seconds) {
-                      date = new Date(subscription.lastChargedAt._seconds * 1000);
+                    } else if (subscription.lastChargedAt && typeof subscription.lastChargedAt === 'object' && 'seconds' in subscription.lastChargedAt) {
+                      date = new Date((subscription.lastChargedAt as any).seconds * 1000);
+                    } else if (subscription.lastChargedAt && typeof subscription.lastChargedAt === 'object' && '_seconds' in subscription.lastChargedAt) {
+                      date = new Date((subscription.lastChargedAt as any)._seconds * 1000);
+                    } else if (subscription.lastChargedAt) {
+                      date = new Date(subscription.lastChargedAt as any);
                     } else {
-                      date = new Date(subscription.lastChargedAt);
+                      return 'No last charged date available';
                     }
 
                     if (isNaN(date.getTime())) {

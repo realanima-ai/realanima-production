@@ -52,6 +52,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    // Check if Firebase Admin is initialized
+    if (!adminDb) {
+      return NextResponse.json({ error: 'Firebase Admin not initialized' }, { status: 500 });
+    }
+
     // Find users with stale subscription data
     const usersSnapshot = await adminDb.collection('users')
       .where('subscription', '!=', null)

@@ -10,7 +10,7 @@ export interface NormalizedSubscription {
   lastChargedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  dataSource: 'cache' | 'paypal_sync';
+  dataSource: 'cache' | 'paypal_sync' | 'paypal';
   lastPayPalSync: string | null;
   isNativePayPal?: boolean;
 }
@@ -26,6 +26,7 @@ export class SubscriptionDataNormalizer {
 
     // Pass PayPal dates exactly as received - NO CONVERSIONS
     const normalizedData = {
+      id: paypalData.id,
       subscriptionId: paypalData.id,
       status: paypalData.status?.toLowerCase() || 'unknown',
       planId: paypalData.plan_id || 'unknown',
@@ -33,8 +34,11 @@ export class SubscriptionDataNormalizer {
       lastChargedAt: billing.last_payment?.time || null,   // Keep PayPal's exact format
       cancelledAt: existingSubscription?.cancelledAt || null,
       cancelReason: existingSubscription?.cancelReason || null,
-      dataSource: 'paypal',
-      lastSynced: new Date().toISOString()
+      createdAt: existingSubscription?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      dataSource: 'paypal' as const,
+      lastSynced: new Date().toISOString(),
+      lastPayPalSync: new Date().toISOString()
     };
 
     console.log('📅 Normalized dates (raw from PayPal):', {
@@ -91,6 +95,11 @@ export class SubscriptionDataNormalizer {
   static async updateSubscriptionSafely(userId: string, subscription: NormalizedSubscription): Promise<boolean> {
     try {
       if (!this.validateSubscriptionData(subscription)) {
+        return false;
+      }
+
+      if (!adminDb) {
+        console.error('❌ Firebase Admin DB not initialized');
         return false;
       }
 
