@@ -98,9 +98,9 @@ export default function Home() {
               </p>
               <div className="mt-8">
                 {submitted ? (
-                  <div className="text-center max-w-md mx-auto">
-                    <div className="text-green-400 text-lg font-medium mb-2">Thank you for joining the waitlist!</div>
-                    <p className="text-gray-400 text-sm">We'll notify you when RealAnima is ready.</p>
+                  <div className="max-w-md">
+                    <div className="text-green-400 text-lg font-medium mb-2">🎉 Arigatou! You're on the list!</div>
+                    <p className="text-gray-400 text-sm">Your anime adventure awaits • We'll let you know when it's showtime! ⭐</p>
                   </div>
                 ) : (
                   <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-4 max-w-md">
@@ -282,9 +282,9 @@ export default function Home() {
 
               <CardFooter className="px-6 pb-6 mt-auto relative z-10">
                 {submitted ? (
-                  <div className="text-center w-full">
-                    <div className="text-green-400 text-sm font-medium mb-1">Thank you!</div>
-                    <p className="text-gray-400 text-xs">We'll notify you when ready.</p>
+                  <div className="w-full">
+                    <div className="text-green-400 text-sm font-medium mb-1">🌟 You're in!</div>
+                    <p className="text-gray-400 text-xs">Epic anime moments coming soon!</p>
                   </div>
                 ) : (
                   <form onSubmit={handleWaitlistSubmit} className="w-full">
@@ -583,9 +583,9 @@ export default function Home() {
             Join our waitlist to get early access to RealAnima AI and be notified the moment we launch.
           </p>
           {submitted ? (
-            <div className="text-center max-w-2xl mx-auto">
-              <div className="text-green-400 text-xl font-medium mb-2">Thank you for joining!</div>
-              <p className="text-gray-400">We'll notify you when RealAnima AI is ready.</p>
+            <div className="max-w-2xl">
+              <div className="text-green-400 text-xl font-medium mb-2">🎌 Sugoi! Welcome to the squad!</div>
+              <p className="text-gray-400">Your waifu & husbando adventures are coming soon! We'll ping you when the magic begins ✨</p>
             </div>
           ) : (
             <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
