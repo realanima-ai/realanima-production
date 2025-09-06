@@ -73,62 +73,98 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero Section with Character Image */}
-      <section className="relative pt-0" style={{ zIndex: 1 }}>
-        {/* Subtle grid background */}
+      {/* Hero Section optimized for mobile */}
+      <section className="relative min-h-screen flex items-center" style={{ zIndex: 1 }}>
+        {/* Enhanced mobile background */}
         <div className="absolute inset-0 grid-background opacity-10"></div>
+        
+        {/* Enhanced gradient overlay for mobile */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black via-purple-900/20 to-black opacity-90"></div>
+        
+        {/* Floating orbs for visual interest */}
+        <div className="absolute top-20 left-8 w-32 h-32 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full blur-xl animate-pulse"></div>
+        <div className="absolute bottom-32 right-8 w-24 h-24 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full blur-xl animate-pulse delay-700"></div>
 
-        {/* Gradient overlay - more subtle and consistent with reference image */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black opacity-80"></div>
-
-        <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 md:py-4 relative z-10">
+        <div className="container mx-auto px-6 sm:px-8 py-8 relative z-10">
           <div className="flex flex-col md:flex-row items-center">
-            <div className="w-full md:w-1/2 mb-8 md:mb-0 space-y-4 sm:space-y-6 pt-16 sm:pt-20 md:pt-2">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
-                Experience
-                <br />
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
-                  Anime AI Characters
-                </span>
-                <br />
-                Like Never Before
-              </h1>
-              <p className="text-sm sm:text-base text-gray-300 max-w-lg mt-4 leading-relaxed">
-                Unleash your imagination. Step into their world, chat, hear their voices, and create your own anime story.
-              </p>
-              <div className="mt-6 sm:mt-8">
+            {/* Mobile-optimized content section */}
+            <div className="w-full md:w-1/2 mb-8 md:mb-0 space-y-6 sm:space-y-8 text-center md:text-left">
+              {/* Mobile-first heading with better spacing */}
+              <div className="space-y-4">
+                <div className="inline-block px-4 py-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full border border-blue-500/30 mb-4">
+                  <span className="text-blue-300 text-sm font-medium">✨ Next-Gen AI Experience</span>
+                </div>
+                
+                <h1 className="text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
+                  Experience
+                  <br />
+                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
+                    Anime AI Characters
+                  </span>
+                  <br />
+                  Like Never Before
+                </h1>
+              </div>
+              
+              {/* Enhanced description with better mobile formatting */}
+              <div className="space-y-4">
+                <p className="text-base sm:text-lg text-gray-300 leading-relaxed max-w-lg mx-auto md:mx-0">
+                  Unleash your imagination. Step into their world, chat, hear their voices, and create your own anime story.
+                </p>
+                
+                {/* Feature highlights for mobile */}
+                <div className="flex flex-wrap justify-center md:justify-start gap-3 text-sm">
+                  <span className="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/30">
+                    🎭 Authentic Voices
+                  </span>
+                  <span className="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full border border-purple-500/30">
+                    💬 Real Conversations  
+                  </span>
+                  <span className="px-3 py-1 bg-orange-500/20 text-orange-300 rounded-full border border-orange-500/30">
+                    ⭐ Your Story
+                  </span>
+                </div>
+              </div>
+              
+              {/* Enhanced CTA section */}
+              <div className="mt-8 sm:mt-10">
                 {submitted ? (
-                  <div className="max-w-md">
-                    <div className="text-green-400 text-base sm:text-lg font-medium mb-2">🎉 Arigatou! You're on the list!</div>
-                    <p className="text-gray-400 text-sm">Your anime adventure awaits • We'll let you know when it's showtime! ⭐</p>
+                  <div className="max-w-md mx-auto md:mx-0 text-center md:text-left">
+                    <div className="text-green-400 text-lg sm:text-xl font-medium mb-3">🎉 Arigatou! You're on the list!</div>
+                    <p className="text-gray-400 text-base">Your anime adventure awaits • We'll let you know when it's showtime! ⭐</p>
                   </div>
                 ) : (
-                  <form onSubmit={handleWaitlistSubmit} className="flex flex-col gap-3 sm:gap-4 max-w-md">
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Enter your email address"
-                      className="w-full px-4 py-3 sm:py-4 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm sm:text-base"
-                      required
-                      disabled={isSubmitting}
-                    />
-                    <Button 
-                      type="submit"
-                      size="lg" 
-                      className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 glow-effect text-sm sm:text-base py-3 sm:py-4 px-6"
-                      disabled={isSubmitting || !email.trim()}
-                    >
-                      {isSubmitting ? 'Joining...' : 'Join Waitlist'}
-                    </Button>
-                  </form>
+                  <div className="max-w-md mx-auto md:mx-0">
+                    <form onSubmit={handleWaitlistSubmit} className="flex flex-col gap-4">
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Enter your email address"
+                        className="w-full px-5 py-4 bg-gray-900/60 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 text-base backdrop-blur-sm"
+                        required
+                        disabled={isSubmitting}
+                      />
+                      <Button 
+                        type="submit"
+                        size="lg" 
+                        className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 glow-effect text-base py-4 px-8 rounded-xl font-semibold transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/25"
+                        disabled={isSubmitting || !email.trim()}
+                      >
+                        {isSubmitting ? 'Joining...' : 'Join Waitlist'}
+                      </Button>
+                    </form>
+                  </div>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-gray-400 mt-3">Be first to experience anime AI characters • Get early access</p>
+              
+              <p className="text-sm text-gray-400 mt-6 text-center md:text-left">
+                🚀 Be first to experience anime AI characters • Get early access
+              </p>
             </div>
 
+            {/* Desktop image (hidden on mobile) */}
             <div className="hidden md:block w-full md:w-1/2 relative h-[700px] lg:h-[800px] xl:h-[900px] mx-auto animate-float mt-[-60px] mb-[-180px]" style={{ zIndex: 0 }}>
-              {/* Main character image with balanced position */}
               <Image
                 src="/image.png"
                 alt="Anime AI Character"
