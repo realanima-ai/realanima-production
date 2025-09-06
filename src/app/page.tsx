@@ -295,13 +295,32 @@ export default function Home() {
               </CardContent>
 
               <CardFooter className="px-6 pb-6 mt-auto relative z-10">
-                <Button
-                  onClick={() => router.push('/auth/signup')}
-                  className="w-full bg-gray-600 hover:bg-gray-700 text-white font-medium py-3 text-sm rounded-lg transition-all duration-200"
-                  style={{ fontFamily: 'Shocka Serif, serif' }}
-                >
-                  Get Started Free
-                </Button>
+                {submitted ? (
+                  <div className="text-center">
+                    <div className="text-green-400 text-sm font-medium mb-1">Thank you!</div>
+                    <p className="text-gray-400 text-xs">We'll notify you when ready.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleWaitlistSubmit} className="w-full">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email address"
+                      className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 mb-3 text-sm"
+                      required
+                      disabled={isSubmitting}
+                    />
+                    <Button 
+                      type="submit"
+                      className="w-full bg-gray-600 hover:bg-gray-700 text-white font-medium py-3 text-sm rounded-lg transition-all duration-200"
+                      style={{ fontFamily: 'Shocka Serif, serif' }}
+                      disabled={isSubmitting || !email.trim()}
+                    >
+                      {isSubmitting ? 'Joining...' : 'Join Waitlist'}
+                    </Button>
+                  </form>
+                )}
               </CardFooter>
             </Card>
 
