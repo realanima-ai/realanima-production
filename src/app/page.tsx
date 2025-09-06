@@ -91,7 +91,7 @@ export default function Home() {
             <div className="w-full md:w-1/2 mb-8 md:mb-0 space-y-6 sm:space-y-8 text-center md:text-left">
               {/* Clean minimalist heading */}
               <div className="space-y-6">
-                <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
+                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
                   Experience
                   <br />
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
