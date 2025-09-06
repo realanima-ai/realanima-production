@@ -49,24 +49,24 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
       {/* Header Navigation */}
-      <header className="absolute top-0 left-0 right-0 z-50 py-4">
-        <div className="container mx-auto px-4">
+      <header className="absolute top-0 left-0 right-0 z-50 py-3 md:py-4">
+        <div className="container mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <Image
                 src="/logo.png"
                 alt="RealAnima Logo"
-                width={28}
-                height={28}
-                className="mr-2"
+                width={24}
+                height={24}
+                className="mr-2 sm:w-[28px] sm:h-[28px]"
               />
-              <span className="font-medium text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">RealAnima</span>
+              <span className="font-medium text-base sm:text-lg bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">RealAnima</span>
             </div>
 
-            <nav className="hidden md:flex space-x-8">
-              <a href="#features" className="text-gray-300 hover:text-blue-400 transition-colors text-sm">Features</a>
-              <a href="#pricing" className="text-gray-300 hover:text-purple-400 transition-colors text-sm">Pricing</a>
-              <a href="#faq" className="text-gray-300 hover:text-orange-400 transition-colors text-sm">FAQ</a>
+            <nav className="flex space-x-4 sm:space-x-6 md:space-x-8">
+              <a href="#features" className="text-gray-300 hover:text-blue-400 transition-colors text-xs sm:text-sm">Features</a>
+              <a href="#pricing" className="text-gray-300 hover:text-purple-400 transition-colors text-xs sm:text-sm">Pricing</a>
+              <a href="#faq" className="text-gray-300 hover:text-orange-400 transition-colors text-xs sm:text-sm">FAQ</a>
             </nav>
 
           </div>
@@ -81,10 +81,10 @@ export default function Home() {
         {/* Gradient overlay - more subtle and consistent with reference image */}
         <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black opacity-80"></div>
 
-        <div className="container mx-auto px-4 py-2 md:py-4 relative z-10">
+        <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 md:py-4 relative z-10">
           <div className="flex flex-col md:flex-row items-center">
-            <div className="w-full md:w-1/2 mb-6 md:mb-0 space-y-4 pt-2">
-              <h1 className="text-5xl md:text-6xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
+            <div className="w-full md:w-1/2 mb-8 md:mb-0 space-y-4 sm:space-y-6 pt-16 sm:pt-20 md:pt-2">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
                 Experience
                 <br />
                 <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
@@ -93,30 +93,30 @@ export default function Home() {
                 <br />
                 Like Never Before
               </h1>
-              <p className="text-base text-gray-300 max-w-lg mt-4 leading-relaxed">
+              <p className="text-sm sm:text-base text-gray-300 max-w-lg mt-4 leading-relaxed">
                 Unleash your imagination. Step into their world, chat, hear their voices, and create your own anime story.
               </p>
-              <div className="mt-8">
+              <div className="mt-6 sm:mt-8">
                 {submitted ? (
                   <div className="max-w-md">
-                    <div className="text-green-400 text-lg font-medium mb-2">🎉 Arigatou! You're on the list!</div>
+                    <div className="text-green-400 text-base sm:text-lg font-medium mb-2">🎉 Arigatou! You're on the list!</div>
                     <p className="text-gray-400 text-sm">Your anime adventure awaits • We'll let you know when it's showtime! ⭐</p>
                   </div>
                 ) : (
-                  <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-4 max-w-md">
+                  <form onSubmit={handleWaitlistSubmit} className="flex flex-col gap-3 sm:gap-4 max-w-md">
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email address"
-                      className="flex-1 px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className="w-full px-4 py-3 sm:py-4 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm sm:text-base"
                       required
                       disabled={isSubmitting}
                     />
                     <Button 
                       type="submit"
                       size="lg" 
-                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 glow-effect text-base py-3 px-6 whitespace-nowrap"
+                      className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 glow-effect text-sm sm:text-base py-3 sm:py-4 px-6"
                       disabled={isSubmitting || !email.trim()}
                     >
                       {isSubmitting ? 'Joining...' : 'Join Waitlist'}
@@ -124,10 +124,10 @@ export default function Home() {
                   </form>
                 )}
               </div>
-              <p className="text-sm text-gray-400 mt-3">Be first to experience anime AI characters • Get early access</p>
+              <p className="text-xs sm:text-sm text-gray-400 mt-3">Be first to experience anime AI characters • Get early access</p>
             </div>
 
-            <div className="w-full md:w-1/2 relative h-[800px] md:h-[900px] mx-auto animate-float mt-[-60px] mb-[-180px]" style={{ zIndex: 0 }}>
+            <div className="w-full md:w-1/2 relative h-[400px] sm:h-[500px] md:h-[700px] lg:h-[800px] xl:h-[900px] mx-auto animate-float mt-[-30px] sm:mt-[-40px] md:mt-[-60px] mb-[-60px] sm:mb-[-100px] md:mb-[-180px]" style={{ zIndex: 0 }}>
               {/* Main character image with balanced position */}
               <Image
                 src="/image.png"
