@@ -43,3 +43,4 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 - `/src/lib` - Utility functions and shared code
 - `/src/models` - MongoDB models
 - `/src/services` - External service integrations (Fish.Audio, Gemini)
+# realanima-production
