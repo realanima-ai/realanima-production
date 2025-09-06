@@ -146,7 +146,7 @@ export default function Home() {
       <section id="features" className="py-32 relative bg-black" style={{ zIndex: 20 }}>
         <div className="container mx-auto px-4 relative z-50">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-20" style={{ fontFamily: 'Shocka Serif, serif' }}>
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">Why Choose RealAnima?</span>
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">What Makes RealAnima Special?</span>
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
@@ -583,7 +583,7 @@ export default function Home() {
             Join our waitlist to get early access to RealAnima AI and be notified the moment we launch.
           </p>
           {submitted ? (
-            <div className="max-w-2xl">
+            <div className="max-w-2xl mx-auto text-center">
               <div className="text-green-400 text-xl font-medium mb-2">🎌 Sugoi! Welcome to the squad!</div>
               <p className="text-gray-400">Your waifu & husbando adventures are coming soon! We'll ping you when the magic begins ✨</p>
             </div>
