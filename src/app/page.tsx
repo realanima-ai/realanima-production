@@ -1,6 +1,6 @@
 
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,21 @@ import { useAuth } from './AuthProvider';
 export default function Home() {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const [email, setEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    
+    setIsSubmitting(true);
+    // Here you would typically send the email to your backend
+    // For now, we'll just simulate a submission
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setSubmitted(true);
+    setIsSubmitting(false);
+  };
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
       {/* Fluid Cursor Effect */}
@@ -95,16 +110,35 @@ export default function Home() {
               <p className="text-base text-gray-300 max-w-lg mt-4 leading-relaxed">
                 Unleash your imagination. Step into their world, chat, hear their voices, and create your own anime story.
               </p>
-              <div className="flex space-x-4 mt-8">
-                <Button 
-                  size="lg" 
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 glow-effect text-base py-6 px-8"
-                  onClick={() => router.push('/auth/signup')}
-                >
-                  Get Started for Free
-                </Button>
+              <div className="mt-8">
+                {submitted ? (
+                  <div className="text-center">
+                    <div className="text-green-400 text-lg font-medium mb-2">Thank you for joining the waitlist!</div>
+                    <p className="text-gray-400 text-sm">We'll notify you when RealAnima is ready.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-4 max-w-md">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email address"
+                      className="flex-1 px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      required
+                      disabled={isSubmitting}
+                    />
+                    <Button 
+                      type="submit"
+                      size="lg" 
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 glow-effect text-base py-3 px-6 whitespace-nowrap"
+                      disabled={isSubmitting || !email.trim()}
+                    >
+                      {isSubmitting ? 'Joining...' : 'Join Waitlist'}
+                    </Button>
+                  </form>
+                )}
               </div>
-              <p className="text-sm text-gray-400 mt-3">30 messages daily • No credit card required • Instant access</p>
+              <p className="text-sm text-gray-400 mt-3">Be first to experience anime AI characters • Get early access</p>
             </div>
 
             <div className="w-full md:w-1/2 relative h-[800px] md:h-[900px] mx-auto animate-float mt-[-60px] mb-[-180px]" style={{ zIndex: 0 }}>
