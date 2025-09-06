@@ -89,12 +89,8 @@ export default function Home() {
           <div className="flex flex-col md:flex-row items-center">
             {/* Mobile-optimized content section */}
             <div className="w-full md:w-1/2 mb-8 md:mb-0 space-y-6 sm:space-y-8 text-center md:text-left">
-              {/* Mobile-first heading with better spacing */}
-              <div className="space-y-4">
-                <div className="inline-block px-4 py-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full border border-blue-500/30 mb-4">
-                  <span className="text-blue-300 text-sm font-medium">✨ Next-Gen AI Experience</span>
-                </div>
-                
+              {/* Clean minimalist heading */}
+              <div className="space-y-6">
                 <h1 className="text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-bold leading-tight" style={{ fontFamily: 'Shocka Serif, serif' }}>
                   Experience
                   <br />
@@ -104,26 +100,10 @@ export default function Home() {
                   <br />
                   Like Never Before
                 </h1>
-              </div>
-              
-              {/* Enhanced description with better mobile formatting */}
-              <div className="space-y-4">
+                
                 <p className="text-base sm:text-lg text-gray-300 leading-relaxed max-w-lg mx-auto md:mx-0">
                   Unleash your imagination. Step into their world, chat, hear their voices, and create your own anime story.
                 </p>
-                
-                {/* Feature highlights for mobile */}
-                <div className="flex flex-wrap justify-center md:justify-start gap-3 text-sm">
-                  <span className="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/30">
-                    🎭 Authentic Voices
-                  </span>
-                  <span className="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full border border-purple-500/30">
-                    💬 Real Conversations  
-                  </span>
-                  <span className="px-3 py-1 bg-orange-500/20 text-orange-300 rounded-full border border-orange-500/30">
-                    ⭐ Your Story
-                  </span>
-                </div>
               </div>
               
               {/* Enhanced CTA section */}
